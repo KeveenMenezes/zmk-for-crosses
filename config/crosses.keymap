@@ -57,11 +57,12 @@
     };
 
     macros {
-        // herdr: prefixo ctrl+a seguido da tecla da ação (&hx C = nova aba)
+        // herdr: prefixo nativo ctrl+b seguido da tecla da ação (&hx C = nova aba); o ctrl+a
+        // (tecla da base) abre o menu which-key do herdr
         ZMK_MACRO1(hx,
             wait-ms = <30>;
             tap-ms = <30>;
-            bindings = <&kp LC(A)>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
+            bindings = <&kp LC(B)>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
         )
 
 
