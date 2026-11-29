@@ -199,3 +199,4 @@ parse_config:
     "&kp LG(SPACE)": "Spotlight"
     "&kp LC(LA(LG(LS(M))))": "mic mudo"
     "&ota": "OTA (Bluetooth)"
+    "&otaall": "OTA (both halves)"

@@ -1,0 +1,7 @@
+# This config repo is also a Zephyr module: the ZMK build workflow passes it as ZMK_EXTRA_MODULES
+# when this file exists, which adds the behaviors in src/ and their bindings in dts/.
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

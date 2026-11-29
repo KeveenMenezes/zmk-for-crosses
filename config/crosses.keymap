@@ -45,6 +45,17 @@
             display-name = "OTA";
         };
 
+        // Both halves into OTA from one key (src/behaviors/behavior_ota_all.c): the right half (central)
+        // forwards it to the left one and reboots 500 ms later. kb-ota tells the halves apart by their
+        // Bluetooth identity (kb-ota learn). Node name up to 8 characters: it also runs on the peripheral.
+        otaall: otaall {
+            compatible = "zmk,behavior-ota-all";
+            #binding-cells = <0>;
+            type = <0xA8>;
+            delay-ms = <500>;
+            display-name = "OTA both";
+        };
+
         // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Fluxo
         slmo: slmo {
             compatible = "zmk,behavior-hold-tap";
@@ -118,7 +129,7 @@
         Funcionalidade {
             display-name = "Func";
             bindings = <
-&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &ota
+&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &otaall
 &sys_reset    &kp C_VOL_DN      &kp C_VOL_UP      &m_oes                &m_ao               &kp C_MUTE         &kp F10   &kp F4  &kp F5    &kp F6  &none         &sys_reset
 &bootloader   &kp C_PREV        &none             &kp C_PP              &kp C_NEXT          &kp LC(LA(LG(LS(M)))) &kp F11   &kp F1  &kp F2    &kp F3  &none         &bootloader
                                 &none             &kp C_BRI_DN          &kp C_BRI_UP        &kp LG(LS(N4))     &kp LG(LS(N5))     &studio_unlock

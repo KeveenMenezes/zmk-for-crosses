@@ -1,0 +1,16 @@
+description: |
+  Reboots every half of a split keyboard with the given type (for the Adafruit nRF52 bootloader,
+  0xA8 is its Bluetooth OTA mode). The central forwards the press to the peripherals and waits
+  delay-ms before rebooting itself, so that forward is sent before the link goes down.
+
+compatible: "zmk,behavior-ota-all"
+
+include: zero_param.yaml
+
+properties:
+  type:
+    type: int
+    default: 0
+  delay-ms:
+    type: int
+    default: 500
