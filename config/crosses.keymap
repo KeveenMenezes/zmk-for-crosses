@@ -148,17 +148,22 @@
             >;
         };
 
-        // Segurar o polegar esquerdo externo. Esquerda = herdr (ctrl+a …): coluna externa tarefas/captura/mapa,
-        // abas e splits em cima, panes nas mesmas posições das setas do NumSetas. Polegares direitos = agente ▶ ◀ e notificado.
-        // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr),
-        // com os workspaces na mesma posição dos números do layer NumSetas (Fluxo + 5 = alt-5).
+        // Segurar o polegar esquerdo externo. Esquerda = herdr (macro &hx = ctrl+b + tecla):
+        //   linha de cima: PR atual · yazi · lazygit · aba ◀ · aba ▶ · split →
+        //   home row:      captura · sidebar on/off · sidebar picker · pane ← · pane → · split ↓
+        //   linha de baixo: mapa · goto · gh dash · pane ↓ · pane ↑ · shell flutuante
+        //   (abas ◀ ▶ em cima de pane ← →, panes ↓ ↑ embaixo: a forma das setas do NumSetas; coluna interna = criar
+        //   espaço). Polegares direitos = hub de tarefas · trocar aba (^b ^a → picker de abas) · agente notificado.
+        // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
+        // NumSetas (Fluxo + 5 = workspace 5); 4/5/6 são perfis do Chrome (personal · client · work). Coluna de fora:
+        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · flutuar/ladrilhar.
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx LC(T)      &hx C        &hx P        &hx N        &hx V        &hx MINUS     &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(W)))  &hx F
-&hx LC(N)      &hx LC(D)    &hx LC(S)    &hx H        &hx L        &hx Z         &kp LC(LA(LG(N0)))       &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))  &hx W
-&hx LC(K)      &hx LC(G)    &hx LC(P)    &hx J        &hx K        &hx LC(R)     &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &hx G
-                                         &trans       &trans       &trans        &hx LS(A)        &hx A       &hx O
+&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
+&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
+                                         &trans       &trans       &trans        &hx LC(T)        &hx LC(A)   &hx O
             >;
         };
 
