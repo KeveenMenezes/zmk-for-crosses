@@ -45,6 +45,17 @@
             display-name = "OTA";
         };
 
+        // Both halves into OTA from one key (src/behaviors/behavior_ota_all.c): the right half (central)
+        // forwards it to the left one and reboots 500 ms later. kb-ota tells the halves apart by their
+        // Bluetooth identity (kb-ota learn). Node name up to 8 characters: it also runs on the peripheral.
+        otaall: otaall {
+            compatible = "zmk,behavior-ota-all";
+            #binding-cells = <0>;
+            type = <0xA8>;
+            delay-ms = <500>;
+            display-name = "OTA both";
+        };
+
         // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Fluxo
         slmo: slmo {
             compatible = "zmk,behavior-hold-tap";
@@ -57,11 +68,12 @@
     };
 
     macros {
-        // herdr: prefixo ctrl+a seguido da tecla da ação (&hx C = nova aba)
+        // herdr: prefixo nativo ctrl+b seguido da tecla da ação (&hx C = nova aba); o ctrl+a
+        // (tecla da base) abre o menu which-key do herdr
         ZMK_MACRO1(hx,
             wait-ms = <30>;
             tap-ms = <30>;
-            bindings = <&kp LC(A)>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
+            bindings = <&kp LC(B)>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
         )
 
 
@@ -117,7 +129,7 @@
         Funcionalidade {
             display-name = "Func";
             bindings = <
-&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &ota
+&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &otaall
 &sys_reset    &kp C_VOL_DN      &kp C_VOL_UP      &m_oes                &m_ao               &kp C_MUTE         &kp F10   &kp F4  &kp F5    &kp F6  &none         &sys_reset
 &bootloader   &kp C_PREV        &none             &kp C_PP              &kp C_NEXT          &kp LC(LA(LG(LS(M)))) &kp F11   &kp F1  &kp F2    &kp F3  &none         &bootloader
                                 &none             &kp C_BRI_DN          &kp C_BRI_UP        &kp LG(LS(N4))     &kp LG(LS(N5))     &studio_unlock
@@ -136,17 +148,22 @@
             >;
         };
 
-        // Segurar o polegar esquerdo externo. Esquerda = herdr (ctrl+a …): coluna externa tarefas/captura/mapa,
-        // abas e splits em cima, panes nas mesmas posições das setas do NumSetas. Polegares direitos = agente ▶ ◀ e notificado.
-        // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr),
-        // com os workspaces na mesma posição dos números do layer NumSetas (Fluxo + 5 = alt-5).
+        // Segurar o polegar esquerdo externo. Esquerda = herdr (macro &hx = ctrl+b + tecla):
+        //   linha de cima: PR atual · yazi · lazygit · aba ◀ · aba ▶ · split →
+        //   home row:      captura · sidebar on/off · sidebar picker · pane ← · pane → · split ↓
+        //   linha de baixo: mapa · goto · gh dash · pane ↓ · pane ↑ · shell flutuante
+        //   (abas ◀ ▶ em cima de pane ← →, panes ↓ ↑ embaixo: a forma das setas do NumSetas; coluna interna = criar
+        //   espaço). Polegares direitos = hub de tarefas · trocar aba (^b ^a → picker de abas) · agente notificado.
+        // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
+        // NumSetas (Fluxo + 5 = workspace 5); 4/5/6 são perfis do Chrome (personal · client · work). Coluna de fora:
+        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · flutuar/ladrilhar.
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx LC(T)      &hx C        &hx P        &hx N        &hx V        &hx MINUS     &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(W)))  &hx F
-&hx LC(N)      &hx LC(D)    &hx LC(S)    &hx H        &hx L        &hx Z         &kp LC(LA(LG(N0)))       &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))  &hx W
-&hx LC(K)      &hx LC(G)    &hx LC(P)    &hx J        &hx K        &hx LC(R)     &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &hx G
-                                         &trans       &trans       &trans        &hx A            &hx LS(A)   &hx O
+&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
+&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
+                                         &trans       &trans       &trans        &hx LC(T)        &hx LC(A)   &hx O
             >;
         };
 
