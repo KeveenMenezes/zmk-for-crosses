@@ -175,47 +175,47 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   Fluxo:
-  - tarefas
-  - nova aba
+  - PR atual
+  - yazi
+  - lazygit
   - aba ◀
   - aba ▶
   - split →
-  - split ↓
   - aero service
   - observ.
   - obsidian
   - scratch
-  - aero windows
-  - shell flut.
+  - tela cheia
+  - ⇄ último ws
   - captura
-  - lazydocker
-  - lazysql
+  - sidebar
+  - sidebar pick
   - pane ←
   - pane →
-  - zoom
-  - web
-  - chat
-  - devops
-  - music
+  - split ↓
+  - aero windows
+  - personal
+  - client
+  - work
   - aero resize
-  - workspaces
+  - clipboard
   - mapa teclado
-  - lazygit
+  - goto
   - gh dash
   - pane ↓
   - pane ↑
-  - PR atual
+  - shell flut.
   - aero move
   - code
   - infra
   - term
-  - aero infra
-  - goto
+  - infra (tela)
+  - float/tile
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - agente ◀
-  - agente ▶
+  - hub tarefas
+  - trocar aba
   - agente notif.
   Scroll:
   - {t: ▽, type: trans}
