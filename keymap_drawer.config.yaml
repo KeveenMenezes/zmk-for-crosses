@@ -164,7 +164,7 @@ parse_config:
     "&kp LC(LA(LG(W)))": "aero windows"
     "&kp LC(LA(LG(R)))": "aero resize"
     "&kp LC(LA(LG(M)))": "aero move"
-    "&kp LC(LA(LG(LS(I))))": "infra (tela)"
+    "&kp LC(LA(LG(LS(I))))": "infra w·p"
     "&kp LC(LA(LG(F)))": "tela cheia"
     "&kp LC(LA(LG(B)))": "⇄ último ws"
     "&kp LC(LA(LG(T)))": "float/tile"
