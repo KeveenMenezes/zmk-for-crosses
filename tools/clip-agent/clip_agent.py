@@ -29,8 +29,9 @@ except ImportError:
 
 USAGE_PAGE = 0xFF60
 USAGE = 0x61
-MSG_SIZE = 32
-CHUNK_MAX = MSG_SIZE - 5
+PROTOCOL_VERSION = 2
+MIN_MSG_SIZE = 32  # report size: the keyboard says it in PULL_REQUEST [6], and it is the length of each report
+MAX_MSG_SIZE = 64
 NAME_MAX = 23
 LIMIT = 32 * 1024  # CONFIG_ZMK_CLIP_BUFFER_SIZE; the keyboard also sends its own limit
 WINDOW_S = 10.0  # CONFIG_ZMK_CLIP_PULL_WINDOW_MS
@@ -79,9 +80,14 @@ def notify(msg):
 
 
 class Device:
-    """Same calls over the two Python bindings of hidapi."""
+    """Same calls over the two Python bindings of hidapi.
+
+    `size` is the keyboard's Raw HID report size (CONFIG_RAW_HID_REPORT_SIZE), learned from the reports
+    it sends; every write is exactly that long.
+    """
 
     def __init__(self, path):
+        self.size = MIN_MSG_SIZE
         if hasattr(hid, "Device"):  # "hid" package
             self._dev = hid.Device(path=path)
             self._pyhidapi = True
@@ -91,13 +97,25 @@ class Device:
             self._pyhidapi = False
 
     def read(self, timeout_ms):
-        data = self._dev.read(64, timeout_ms)
+        """One report as sent (its length is the report size), padded to at least 32 bytes."""
+        data = self._dev.read(MAX_MSG_SIZE, timeout_ms)
         if not data:
             return b""
-        return bytes(data).ljust(MSG_SIZE, b"\0")[:MSG_SIZE]
+        return bytes(data).ljust(MIN_MSG_SIZE, b"\0")
+
+    def learn_size(self, size):
+        if MIN_MSG_SIZE <= size <= MAX_MSG_SIZE and size != self.size:
+            log("relatórios de %d bytes" % size)
+            self.size = size
+
+    @property
+    def chunk_max(self):
+        return self.size - 5
 
     def write(self, payload):
-        report = b"\0" + payload.ljust(MSG_SIZE, b"\0")  # report ID 0 + 32 bytes
+        if len(payload) > self.size:
+            raise ValueError("mensagem de %d bytes, relatório de %d" % (len(payload), self.size))
+        report = b"\0" + payload.ljust(self.size, b"\0")  # report ID 0 + one report
         n = self._dev.write(report) if self._pyhidapi else self._dev.write(list(report))
         if n is not None and n < 0:
             raise OSError("HID write failed")
@@ -173,6 +191,16 @@ def nack_text(msg):
 
 
 def handle_pull(dev, msg, delay_s):
+    if msg[1] != PROTOCOL_VERSION:
+        err = "pull: o teclado fala o protocolo v%d e este agente o v%d; atualize o %s" % (
+            msg[1],
+            PROTOCOL_VERSION,
+            "agente" if msg[1] > PROTOCOL_VERSION else "firmware",
+        )
+        log(err)
+        notify(err)
+        return
+    dev.learn_size(msg[6] or len(msg))
     max_len = struct.unpack_from("<I", msg, 2)[0] or LIMIT
     payload, kind, name, queued = load_payload()
     what = "arquivo %s" % queued.name if queued else "clipboard"
@@ -193,8 +221,9 @@ def handle_pull(dev, msg, delay_s):
     tag = random.randint(1, 255)
     log("pull: enviando %s (%d bytes)" % (what, len(payload)))
     dev.write(bytes([HOST_BEGIN, tag, kind]) + u32(len(payload)) + bytes([len(name)]) + name)
-    for seq, off in enumerate(range(0, len(payload), CHUNK_MAX)):
-        chunk = payload[off : off + CHUNK_MAX]
+    chunk_max = dev.chunk_max
+    for seq, off in enumerate(range(0, len(payload), chunk_max)):
+        chunk = payload[off : off + chunk_max]
         dev.write(bytes([HOST_CHUNK, tag]) + u16(seq) + bytes([len(chunk)]) + chunk)
         early = dev.read(1)  # 1 ms: with timeout 0, cython-hidapi blocks
         if early and early[0] == KB_NACK and early[1] == tag:
@@ -222,7 +251,8 @@ def handle_pull(dev, msg, delay_s):
 
 
 class Relay:
-    def __init__(self, msg):
+    def __init__(self, msg, chunk_max):
+        self.chunk_max = chunk_max
         self.tag = msg[1]
         self.kind = msg[2]
         self.total = struct.unpack_from("<I", msg, 3)[0]
@@ -237,7 +267,7 @@ class Relay:
         seq = struct.unpack_from("<H", msg, 2)[0]
         n = msg[4]
         self.last = time.monotonic()
-        if not self.ok or seq != self.seq or n == 0 or n > CHUNK_MAX or len(self.data) + n > self.total:
+        if not self.ok or seq != self.seq or n == 0 or n > self.chunk_max or len(self.data) + n > self.total:
             self.ok = False
             return
         self.data += msg[5 : 5 + n]
@@ -299,7 +329,8 @@ def run(dev, delay_s):
         if cmd == KB_PULL_REQUEST:
             handle_pull(dev, msg, delay_s)
         elif cmd == KB_SEND_BEGIN:
-            relay = Relay(msg)
+            dev.learn_size(len(msg))
+            relay = Relay(msg, dev.chunk_max)
             log("relay: recebendo %d bytes%s" % (relay.total, " (%s)" % relay.name if relay.name else ""))
             if not relay.ok:
                 log("relay: acima do limite de %d bytes" % LIMIT)

@@ -56,7 +56,7 @@ para gravar direto, por exemplo `CONFIG_ZMK_CLIP_B64_PREFIX="base64 -D > ~/Downl
 | Tamanho | 32 KB (`CONFIG_ZMK_CLIP_BUFFER_SIZE`). O agente recusa antes de enviar; o teclado recusa o que passar. |
 | Digitação | 2 relatórios por caractere (apertar, soltar), 1 ms depois de cada um (`CONFIG_ZMK_CLIP_TYPE_DELAY_MS`). Por Bluetooth o ritmo é o da fila de relatórios do ZMK: o teclado espera enquanto ela tem 4 relatórios, para não perder caractere, e o teto vem do intervalo de conexão que o macOS escolhe (estimativa: 150–250 caracteres/s). Pela USB, ~250 caracteres/s. `CONFIG_ZMK_CLIP_MERGE_REPORTS=y` (experimental, desligado) junta a soltura de uma tecla e o aperto da seguinte num relatório só quando os modificadores são iguais e as teclas diferentes: quase o dobro da velocidade, mas algum sistema pode reordenar ou repetir caracteres. |
 | Tempo | base64 ocupa +33 %: 4 KB ≈ 5.500 caracteres ≈ 20–40 s; 32 KB ≈ 44.000 caracteres ≈ 3–5 min (eram ~7 min com os 5 ms por relatório da primeira versão). |
-| Relay (clip send) e pull | 27 bytes por relatório; poucos KB/s. 32 KB em ~10 s. |
+| Relay (clip send) e pull | 55 bytes de dados por relatório de 60; poucos KB/s. 32 KB em alguns segundos. |
 | Layout do destino | US ou US Internacional. Caps Lock ligado inverte as letras: desligue antes. |
 
 Para arquivos maiores, ou quando os computadores se enxergam na rede, AirDrop, LocalSend, Taildrop
@@ -94,6 +94,8 @@ máquina do trabalho ainda pode ser **destino** por clip b64/clip type (o teclad
 2. **Pareie de novo os 4 perfis Bluetooth.** O Raw HID acrescenta um serviço HID e o macOS guarda o
    descritor antigo: em cada computador, esqueça o teclado (Ajustes do Sistema → Bluetooth → ⓘ →
    Esquecer), apague o perfil no teclado (`&bt BT_CLR` com o perfil selecionado) e pareie de novo.
+   Vale também quando o tamanho do relatório muda (`CONFIG_RAW_HID_REPORT_SIZE`, de 32 para 60 na
+   versão 2 do protocolo): sem parear de novo, o macOS continua com relatórios do tamanho antigo.
 
 ### Agente (macOS)
 
@@ -118,7 +120,10 @@ Entrada.
 
 ## Protocolo
 
-Cada mensagem é um relatório Raw HID de 32 bytes (usage page `0xFF60`, usage `0x61`). Byte 0 = comando;
+Versão 2. Cada mensagem é um relatório Raw HID de `CONFIG_RAW_HID_REPORT_SIZE` bytes (60 na metade
+direita, `crosses_right.conf`; o firmware aceita de 32 a 62, porque o relatório tem que caber numa
+notificação com ATT MTU 65), usage page `0xFF60`, usage `0x61`. O agente aprende o tamanho pelo
+PULL_REQUEST e pelo tamanho dos relatórios que lê, e escreve relatórios desse tamanho. Byte 0 = comando;
 inteiros em little endian; bytes que sobram são zero. `tag` identifica uma transferência (quem inicia
 escolhe; as respostas repetem). CRC = CRC-32 IEEE do conteúdo inteiro (igual a `zlib.crc32`).
 
@@ -126,7 +131,7 @@ Teclado → computador:
 
 | Cmd | Nome | Campos |
 |---|---|---|
-| `C1` | PULL_REQUEST | [1] versão (1), [2..5] tamanho máximo |
+| `C1` | PULL_REQUEST | [1] versão (2), [2..5] tamanho máximo, [6] tamanho do relatório |
 | `C2` | ACK | [1] tag, [2..5] tamanho recebido |
 | `C3` | NACK | [1] tag, [2] motivo, [3..4] seq esperada |
 | `C4` | SEND_BEGIN | igual a BEGIN |
@@ -138,7 +143,7 @@ Computador → teclado:
 | Cmd | Nome | Campos |
 |---|---|---|
 | `D1` | BEGIN | [1] tag, [2] tipo (0 texto, 1 arquivo), [3..6] tamanho total, [7] tamanho do nome (≤ 23), [8..30] nome |
-| `D2` | CHUNK | [1] tag, [2..3] seq (a partir de 0), [4] tamanho (1–27), [5..31] dados |
+| `D2` | CHUNK | [1] tag, [2..3] seq (a partir de 0), [4] tamanho (1 a relatório − 5: 1–55), [5..] dados |
 | `D3` | END | [1] tag, [2..5] CRC |
 | `D4` | SEND_ACK | [1] tag |
 | `D5` | SEND_NACK | [1] tag, [2] motivo |

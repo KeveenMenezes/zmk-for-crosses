@@ -46,7 +46,10 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-BUILD_ASSERT(CONFIG_RAW_HID_REPORT_SIZE >= CLIP_MSG_SIZE, "Raw HID reports must hold 32 bytes");
+BUILD_ASSERT(CLIP_MSG_SIZE >= 32 && CLIP_MSG_SIZE <= 62,
+             "CONFIG_RAW_HID_REPORT_SIZE must be 32 to 62 (one notification with ATT MTU 65)");
+BUILD_ASSERT(DIV_ROUND_UP(CONFIG_ZMK_CLIP_BUFFER_SIZE, CLIP_CHUNK_DATA_MAX) <= UINT16_MAX,
+             "chunk sequence numbers are 16 bits");
 
 #define TYPE_DELAY K_MSEC(CONFIG_ZMK_CLIP_TYPE_DELAY_MS)
 #define CHUNK_DELAY K_MSEC(CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS)
@@ -907,6 +910,7 @@ void zmk_clip_action(enum zmk_clip_action action) {
         msg[0] = CLIP_KB_PULL_REQUEST;
         msg[1] = CLIP_PROTOCOL_VERSION;
         sys_put_le32(sizeof(buf), &msg[2]);
+        msg[6] = CLIP_MSG_SIZE;
         send = true;
         LOG_INF("clip: pull requested");
         break;

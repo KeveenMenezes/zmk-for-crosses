@@ -18,12 +18,13 @@ enum zmk_clip_action {
 void zmk_clip_action(enum zmk_clip_action action);
 
 /*
- * Wire protocol (docs/clipboard.md). Every message is one 32-byte Raw HID report; byte 0 is the
- * command, multi-byte integers are little endian, unused bytes are zero.
+ * Wire protocol v2 (docs/clipboard.md). Every message is one Raw HID report of CLIP_MSG_SIZE bytes
+ * (CONFIG_RAW_HID_REPORT_SIZE, 32 to 62); byte 0 is the command, multi-byte integers are little
+ * endian, unused bytes are zero.
  */
 
 /* keyboard -> host */
-#define CLIP_KB_PULL_REQUEST 0xC1 /* [1] version, [2..5] max length */
+#define CLIP_KB_PULL_REQUEST 0xC1 /* [1] version, [2..5] max length, [6] report size */
 #define CLIP_KB_ACK 0xC2          /* [1] tag, [2..5] total length */
 #define CLIP_KB_NACK 0xC3         /* [1] tag, [2] reason, [3..4] expected seq */
 #define CLIP_KB_SEND_BEGIN 0xC4   /* same layout as CLIP_HOST_BEGIN */
@@ -32,15 +33,16 @@ void zmk_clip_action(enum zmk_clip_action action);
 
 /* host -> keyboard */
 #define CLIP_HOST_BEGIN 0xD1     /* [1] tag, [2] kind, [3..6] total, [7] name length, [8..30] name */
-#define CLIP_HOST_CHUNK 0xD2     /* [1] tag, [2..3] seq, [4] length, [5..31] data */
+#define CLIP_HOST_CHUNK 0xD2     /* [1] tag, [2..3] seq, [4] length, [5..] data */
 #define CLIP_HOST_END 0xD3       /* [1] tag, [2..5] CRC-32 (IEEE, as zlib.crc32) of the payload */
 #define CLIP_HOST_SEND_ACK 0xD4  /* [1] tag */
 #define CLIP_HOST_SEND_NACK 0xD5 /* [1] tag, [2] reason */
 
-#define CLIP_PROTOCOL_VERSION 1
-#define CLIP_MSG_SIZE 32
+#define CLIP_PROTOCOL_VERSION 2
+/* 62 = ATT MTU 65 - 3: a report must fit one notification (no long writes either). */
+#define CLIP_MSG_SIZE CONFIG_RAW_HID_REPORT_SIZE
 #define CLIP_CHUNK_DATA_MAX (CLIP_MSG_SIZE - 5)
-#define CLIP_NAME_MAX 23
+#define CLIP_NAME_MAX 23 /* BEGIN [8..30]: fits the smallest report (32) */
 
 #define CLIP_KIND_TEXT 0
 #define CLIP_KIND_FILE 1
