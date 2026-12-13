@@ -151,6 +151,8 @@ parse_config:
     "&mt LS(LALT) LC(A)": {t: "herdr prefix", h: "⇧⌥"}
     "&slmo FLUXO PONT": {t: "Pontuacao", h: "Fluxo"}
     "&spc_ctrl LEFT_CONTROL SPACE": {t: "Space", h: "Ctrl"}
+    "&lt_esc NUM ESCAPE": {t: "Esc", h: "NumSetas"}
+    "&mt_ent LEFT_ALT ENTER": {t: "Enter", h: "Alt"}
     "&kp LC(LA(LG(N1)))": "code"
     "&kp LC(LA(LG(N2)))": "infra"
     "&kp LC(LA(LG(N3)))": "term"

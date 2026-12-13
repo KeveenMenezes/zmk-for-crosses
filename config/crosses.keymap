@@ -36,6 +36,31 @@
             bindings = <&kp>, <&kp>;
         };
 
+        // Esc e Enter dos polegares: com require-prior-idle-ms, durante a digitação viram toque no
+        // momento do aperto (o hold-tap normal só decide ao soltar, ~80–150 ms depois).
+        // Esc: segurar continua ligando o NumSetas; tap-preferred como o &lt.
+        lt_esc: lt_esc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <150>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // Enter/Alt: igual ao &mt. Um Alt+tecla até 150 ms depois de digitar vira Enter+tecla
+        // (o herdr usa alt+N); se incomodar, baixar para 100 ou voltar ao &mt.
+        mt_ent: mt_ent {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+        };
+
         // OTA: reinicia no bootloader Adafruit em modo atualização por Bluetooth (GPREGRET = 0xA8,
         // DFU_MAGIC_OTA_RESET). Nome do nó com até 8 caracteres porque também roda na metade periférica.
         ota: otadfu {
@@ -99,7 +124,7 @@
 &kp DELETE            &kp LC(A)            &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &key_repeat
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
 &to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &caps_word
-                                                        &slmo FLUXO PONT     &lt NUM ESCAPE     &spc_ctrl LEFT_CONTROL SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt LEFT_ALT ENTER    &sk LEFT_GUI
+                                                        &slmo FLUXO PONT     &lt_esc NUM ESCAPE &spc_ctrl LEFT_CONTROL SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &sk LEFT_GUI
             >;
         };
 
