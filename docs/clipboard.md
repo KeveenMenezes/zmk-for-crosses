@@ -13,8 +13,8 @@ Raw HID: `build.yaml` compila `crosses_right raw_hid_adapter`.
 
 As teclas ficam no layer **Func**, que vale para uma tecla: aperte Func (`&sl FUNC`, linha de baixo da
 mão esquerda) e depois a tecla clip. À direita, na coluna ao lado da de fora: clip pull (linha de cima),
-clip b64 (home row), clip type (linha de baixo). clip send fica na posição do próprio Func (Func duas
-vezes) e clip clear no polegar esquerdo externo.
+clip b64 (home row), clip type (linha de baixo). clip clear fica na posição do próprio Func (Func duas
+vezes: um toque acidental só apaga o buffer, nunca envia) e clip send no polegar esquerdo externo.
 
 1. **No computador A**, copie normalmente (⌘C).
 2. Aperte Func e **clip pull**. O teclado pede o conteúdo; o agente de A responde com o clipboard e o
@@ -36,9 +36,9 @@ vezes) e clip clear no polegar esquerdo externo.
      use `:set paste` antes. Com `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS` (padrão), cada `' " ` ~ ^` vai
      seguido de espaço, para o layout US Internacional; em US puro isso sobra um espaço depois deles
      (desligue a opção).
-   - **clip send** (Func duas vezes) — manda o buffer ao agente do B, que põe texto no clipboard
+   - **clip send** (Func e o polegar esquerdo externo) — manda o buffer ao agente do B, que põe texto no clipboard
      (`pbcopy`) ou grava arquivo em `~/Downloads`. Exige o agente no B.
-5. O buffer é apagado depois de digitar ou enviar. **clip clear** (Func e o polegar esquerdo externo)
+5. O buffer é apagado depois de digitar ou enviar. **clip clear** (Func duas vezes)
    apaga na hora.
 
 Qualquer tecla clip apertada enquanto o teclado digita ou envia **só interrompe** (nada mais acontece);
