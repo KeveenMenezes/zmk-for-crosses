@@ -7,7 +7,7 @@
         display-name = "crosses";
 
         kscan = <&kscan0>;
-        transform = <&matrix_transform0>;
+        transform = <&default_transform>;
 
         keys  //                     w   h    x    y     rot    rx    ry
             = <&key_physical_attrs 100 100    0  100       0     0     0>
@@ -79,7 +79,6 @@
 	
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
-        label = "KSCAN";
         wakeup-source;  // tecla acorda do sono profundo (CONFIG_ZMK_SLEEP)
 
         diode-direction = "row2col";
@@ -94,11 +93,3 @@
  
 };
 
-
-&crosses_layout{
-
-	transform = <&default_transform>;
-
-	kscan = <&kscan0>;
-
-};
