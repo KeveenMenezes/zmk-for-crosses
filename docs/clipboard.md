@@ -25,7 +25,12 @@ vezes) e clip clear no polegar esquerdo externo.
    - **clip b64** — recomendado. Com um terminal em foco, o teclado digita `base64 -D | pbcopy`, Enter,
      o conteúdo em base64 (linhas de 76 colunas), Enter e Ctrl+D. Os bytes exatos vão para o clipboard
      do B; depois é só ⌘V. O alfabeto do base64 não tem teclas mortas e o editor não interfere. O B não
-     precisa de nada instalado.
+     precisa de nada instalado. **Caps Lock do B desligado**: ele inverte maiúsculas e minúsculas e o
+     base64 sai errado (o `base64 -D` falha ou entrega lixo).
+
+     O prefixo supõe um shell POSIX (zsh, bash, sh). No nushell (ou fish) o pipe com a entrada do
+     terminal não se comporta igual: rode `zsh`/`sh` antes, ou troque o prefixo por um que funciona em
+     qualquer shell, como `CONFIG_ZMK_CLIP_B64_PREFIX="sh -c 'base64 -D | pbcopy'"`.
    - **clip type** — digita o texto direto onde estiver o cursor. Só ASCII: cada caractere fora do ASCII
      vira `?`. Editores com auto-indent/auto-pairs (LazyVim, VS Code) reinterpretam o que chega; no Vim
      use `:set paste` antes. Com `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS` (padrão), cada `' " ` ~ ^` vai
@@ -62,7 +67,7 @@ para gravar direto, por exemplo `CONFIG_ZMK_CLIP_B64_PREFIX="base64 -D > ~/Downl
 | Digitação | 2 relatórios por caractere (apertar, soltar), 1 ms depois de cada um (`CONFIG_ZMK_CLIP_TYPE_DELAY_MS`). Por Bluetooth o ritmo é o da fila de relatórios do ZMK: o teclado espera enquanto ela tem 4 relatórios, para não perder caractere, e o teto vem do intervalo de conexão que o macOS escolhe (estimativa: 150–250 caracteres/s). Pela USB, ~250 caracteres/s. `CONFIG_ZMK_CLIP_MERGE_REPORTS=y` (experimental, desligado) junta a soltura de uma tecla e o aperto da seguinte num relatório só quando os modificadores são iguais e as teclas diferentes: quase o dobro da velocidade, mas algum sistema pode reordenar ou repetir caracteres. |
 | Tempo | base64 ocupa +33 %: 4 KB ≈ 5.500 caracteres ≈ 20–40 s; 32 KB ≈ 44.000 caracteres ≈ 3–5 min (eram ~7 min com os 5 ms por relatório da primeira versão). |
 | Relay (clip send) e pull | 55 bytes de dados por relatório de 60; poucos KB/s. 32 KB em alguns segundos. |
-| Layout do destino | US ou US Internacional. Caps Lock ligado inverte as letras: desligue antes. |
+| Layout do destino | US ou US Internacional. Caps Lock ligado no destino inverte as letras (e estraga o base64): desligue antes. |
 
 Para arquivos maiores, ou quando os computadores se enxergam na rede, AirDrop, LocalSend, Taildrop
 ou `scp` são melhores.
@@ -128,12 +133,33 @@ tail -f ~/Library/Logs/clip-agent.log
 Se o macOS pedir, libere o Python em Ajustes do Sistema → Privacidade e Segurança → Monitoramento de
 Entrada.
 
+## Opções
+
+No `boards/shields/crosses/crosses_right.conf` (só o central tem a ponte; no `config/crosses.conf`, que
+vale também para a metade esquerda, essas opções não existem lá):
+
+| Opção | Padrão | |
+|---|---|---|
+| `CONFIG_ZMK_CLIP_BUFFER_SIZE` | 32768 | Tamanho do buffer, em bytes. |
+| `CONFIG_ZMK_CLIP_PULL_WINDOW_MS` | 10000 | Janela do pull: até o BEGIN e entre mensagens; também a espera do SEND_ACK do relay. |
+| `CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS` | 300000 | Apaga o buffer esse tempo depois de preenchido. |
+| `CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS` | 30000 | Aborta a digitação (e apaga o buffer) sem relatório saindo por esse tempo. |
+| `CONFIG_ZMK_CLIP_TYPE_DELAY_MS` | 1 | Pausa depois de cada relatório da digitação. |
+| `CONFIG_ZMK_CLIP_MERGE_REPORTS` | n | Experimental: um relatório por caractere (Limites). |
+| `CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS` | 2 | Pausa depois de cada relatório Raw HID (blocos do relay, mensagens de controle). |
+| `CONFIG_ZMK_CLIP_RELAY_WINDOW` | 16 | Blocos do relay além do último confirmado pelo agente. |
+| `CONFIG_ZMK_CLIP_B64_PREFIX` | `base64 -D \| pbcopy` | Comando digitado antes do base64. |
+| `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS` | y | Espaço depois das teclas mortas do US Internacional. |
+| `CONFIG_ZMK_CLIP_TX_STACK_SIZE` | 2048 | Pilha da fila que envia os relatórios e roda o relay. |
+| `CONFIG_RAW_HID_REPORT_SIZE` | 60 | Do `zmk-raw-hid` (padrão dele: 32); 60 no `crosses_right.conf`. De 32 a 62. |
+
 ## Protocolo
 
 Versão 2. Cada mensagem é um relatório Raw HID de `CONFIG_RAW_HID_REPORT_SIZE` bytes (60 na metade
 direita, `crosses_right.conf`; o firmware aceita de 32 a 62, porque o relatório tem que caber numa
 notificação com ATT MTU 65), usage page `0xFF60`, usage `0x61`. O agente aprende o tamanho pelo
-PULL_REQUEST e pelo tamanho dos relatórios que lê, e escreve relatórios desse tamanho. Byte 0 = comando;
+PULL_REQUEST e pelo tamanho dos relatórios que lê, e escreve relatórios desse tamanho; um PULL_REQUEST de
+outra versão é recusado com aviso (atualize o agente ou o firmware). Byte 0 = comando;
 inteiros em little endian; bytes que sobram são zero. `tag` identifica uma transferência (quem inicia
 escolhe; as respostas repetem). CRC = CRC-32 IEEE do conteúdo inteiro (igual a `zlib.crc32`).
 
