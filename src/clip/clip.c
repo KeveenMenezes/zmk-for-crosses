@@ -865,6 +865,17 @@ static void wipe_all(void) {
 }
 
 static void clear_expired(struct k_work *work) {
+    k_mutex_lock(&clip_lock, K_FOREVER);
+    /* A long paste (32 KB in base64 is ~7 min of typing) must not be cut by the timeout: typing and
+     * sending wipe the buffer themselves when they finish, so just check again later. */
+    bool busy = state == CLIP_TYPING || state == CLIP_SENDING;
+    if (busy) {
+        k_work_reschedule(&clear_work, K_SECONDS(10));
+    }
+    k_mutex_unlock(&clip_lock);
+    if (busy) {
+        return;
+    }
     LOG_INF("clip: clear timeout");
     wipe_all();
 }
