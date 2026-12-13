@@ -25,6 +25,14 @@ config ZMK_CLIP_CLEAR_TIMEOUT_MS
     int "Wipe the buffer this long after it was filled"
     default 300000
 
+config ZMK_CLIP_STALL_TIMEOUT_MS
+    int "Abort typing and wipe the buffer after this long without sending a report"
+    default 30000
+    help
+      Typing waits while the Bluetooth report queue is backed up (or the connection dropped) and
+      while a modifier is held on the keyboard. If no report goes out for this long, typing stops,
+      the keys are released and the buffer is wiped.
+
 config ZMK_CLIP_REPORT_DELAY_MS
     int "Delay between two HID reports while typing or sending"
     default 5

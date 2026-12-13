@@ -34,6 +34,11 @@ Raw HID: `build.yaml` compila `crosses_right raw_hid_adapter`.
 Qualquer tecla clip apertada enquanto o teclado digita ou envia **só interrompe** (nada mais acontece);
 o buffer fica até o timeout. Com o buffer vazio, b64/type/send não fazem nada.
 
+Enquanto houver um modificador segurado no teclado (Shift, Ctrl…) ou um sticky armado (o `&sk LEFT_GUI`
+do polegar), a digitação **pausa** e continua quando ele for solto: sem isso, cada caractere sairia como
+atalho (⌘+letra). Se nenhum relatório sair por 30 s (`CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS`: Bluetooth caiu
+no meio, modificador preso), a digitação é abortada e o buffer apagado.
+
 ### Arquivos
 
 ```sh
@@ -66,7 +71,8 @@ ou `scp` são melhores.
   outro.
 - Nada é digitado sem uma tecla física.
 - O buffer fica **só em RAM**: apagado depois de digitar/enviar, 5 min depois de preenchido
-  (`CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS`) e quando o teclado entra em sono.
+  (`CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS`), quando a digitação trava (acima) e quando o teclado entra em
+  sono.
 - O pedido (pull) e o relay vão para o perfil Bluetooth **ativo** e também pela USB, se o cabo estiver
   num computador. Com cabo num computador e Bluetooth em outro, os dois agentes recebem: o teclado aceita
   só o primeiro que responder ao pull; um relay chega aos dois.

@@ -10,8 +10,10 @@
  *    come within CONFIG_ZMK_CLIP_PULL_WINDOW_MS of the pull, and every later message within the
  *    same window of the previous one); anything else is dropped, and a bad transfer is reset;
  *  - the buffer lives in RAM only and is wiped after typing/sending, after
- *    CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS and when the keyboard goes to sleep;
- *  - nothing is typed without a key press on the keyboard.
+ *    CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS, when typing stalls for CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS
+ *    and when the keyboard goes to sleep;
+ *  - nothing is typed without a key press on the keyboard, and typing pauses while a modifier is
+ *    held on the keyboard (an armed sticky Cmd would turn every character into a shortcut).
  *
  * Threads: behaviors, the typing engine and the timeouts run on the system work queue (like the
  * rest of the keymap, so HID report state is only touched there). Raw HID messages arrive on the
@@ -416,6 +418,8 @@ static struct {
     bool pending_space;
     bool key_down;
     struct keystroke down;
+    int64_t last_report; /* uptime of the last report sent (stall watchdog) */
+    bool paused_logged;
 } ty;
 
 static const char b64_alphabet[] =
@@ -634,6 +638,11 @@ static bool ble_backlog(void) {
 static bool ble_backlog(void) { return false; }
 #endif
 
+static void send_key_report(void) {
+    zmk_endpoints_send_report(HID_USAGE_KEY);
+    ty.last_report = k_uptime_get();
+}
+
 static void release_down_key(void) {
     if (!ty.key_down) {
         return;
@@ -642,8 +651,31 @@ static void release_down_key(void) {
     if (ty.down.mods) {
         zmk_hid_unregister_mods(ty.down.mods);
     }
-    zmk_endpoints_send_report(HID_USAGE_KEY);
+    send_key_report();
     ty.key_down = false;
+}
+
+/*
+ * Typing can't go on (Bluetooth backlog, or a modifier held on the keyboard): try again after
+ * `retry`. If no report went out for CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS (connection lost, modifier
+ * stuck), give up: release the keys, wipe the buffer and go idle, so the buffer never outlives a
+ * typing that can't finish. System work queue only.
+ */
+static void type_wait(k_timeout_t retry) {
+    if (k_uptime_get() - ty.last_report < CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS) {
+        k_work_reschedule(&type_work, retry);
+        return;
+    }
+
+    k_mutex_lock(&clip_lock, K_FOREVER);
+    if (state == CLIP_TYPING) {
+        release_down_key();
+        wipe_locked();
+        state = CLIP_IDLE;
+    }
+    k_mutex_unlock(&clip_lock);
+    LOG_WRN("clip: typing stalled for %d ms, aborted and buffer wiped",
+            CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS);
 }
 
 /* System work queue only. */
@@ -656,7 +688,7 @@ static void type_step(struct k_work *work) {
     }
 
     if (ble_backlog()) {
-        k_work_reschedule(&type_work, REPORT_DELAY);
+        type_wait(REPORT_DELAY);
         return;
     }
 
@@ -665,6 +697,22 @@ static void type_step(struct k_work *work) {
         k_work_reschedule(&type_work, REPORT_DELAY);
         return;
     }
+
+    /*
+     * The reports carry the keyboard's explicit modifiers: with a sticky Cmd still armed, or Shift
+     * held, every character would go out modified. Wait for them to be released before the next
+     * key (no key of ours is down here, so these are all the user's).
+     */
+    zmk_mod_flags_t held = zmk_hid_get_explicit_mods();
+    if (held) {
+        if (!ty.paused_logged) {
+            LOG_INF("clip: modifiers 0x%02x held, typing paused", held);
+            ty.paused_logged = true;
+        }
+        type_wait(K_MSEC(10));
+        return;
+    }
+    ty.paused_logged = false;
 
     struct keystroke k;
     if (!next_key(&k)) {
@@ -680,7 +728,7 @@ static void type_step(struct k_work *work) {
         zmk_hid_register_mods(k.mods);
     }
     zmk_hid_keyboard_press(k.usage);
-    zmk_endpoints_send_report(HID_USAGE_KEY);
+    send_key_report();
     ty.down = k;
     ty.key_down = true;
     k_work_reschedule(&type_work, REPORT_DELAY);
@@ -698,6 +746,7 @@ static void start_typing_locked(bool b64) {
     memset(&ty, 0, sizeof(ty));
     ty.b64 = b64;
     ty.phase = b64 ? PH_PREFIX : PH_BODY;
+    ty.last_report = k_uptime_get();
     state = CLIP_TYPING;
     k_work_reschedule(&type_work, K_NO_WAIT);
 }
@@ -866,8 +915,9 @@ static void wipe_all(void) {
 
 static void clear_expired(struct k_work *work) {
     k_mutex_lock(&clip_lock, K_FOREVER);
-    /* A long paste (32 KB in base64 is ~7 min of typing) must not be cut by the timeout: typing and
-     * sending wipe the buffer themselves when they finish, so just check again later. */
+    /* A long paste must not be cut by the timeout: typing and sending wipe the buffer themselves
+     * when they finish, and both end on their own (stall watchdog, relay timeouts), so just check
+     * again later. */
     bool busy = state == CLIP_TYPING || state == CLIP_SENDING;
     if (busy) {
         k_work_reschedule(&clear_work, K_SECONDS(10));
