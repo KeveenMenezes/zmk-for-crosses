@@ -6,7 +6,10 @@ Talks to the keyboard over Raw HID (usage page 0xFF60, usage 0x61):
   daemon           answers &clip_pull with the clipboard (pbpaste) or with a file queued by
                    send-file, and receives &clip_send relays (text -> pbcopy, file -> ~/Downloads)
   send-file PATH   queues PATH for the next &clip_pull (answered by the running daemon)
-  list             lists the Raw HID devices found
+  list             lists the keyboards found
+
+daemon and list only take Raw HID devices whose product name contains --product (default "Crosses",
+the keyboard is "Crosses 36"): another QMK/VIA/ZMK board uses the same usage page.
 
 Requires the hidapi Python package (pip install -r requirements.txt). Both the "hidapi"
 (cython-hidapi) and the "hid" (pyhidapi) packages import as `hid`; either works.
@@ -29,6 +32,7 @@ except ImportError:
 
 USAGE_PAGE = 0xFF60
 USAGE = 0x61
+PRODUCT = "Crosses"  # CONFIG_ZMK_KEYBOARD_NAME is "Crosses 36"
 PROTOCOL_VERSION = 2
 MIN_MSG_SIZE = 32  # report size: the keyboard says it in PULL_REQUEST [6], and it is the length of each report
 MAX_MSG_SIZE = 64
@@ -125,20 +129,28 @@ class Device:
         self._dev.close()
 
 
-def find_devices():
+def raw_hid_devices():
     return [d for d in hid.enumerate() if d.get("usage_page") == USAGE_PAGE and d.get("usage") == USAGE]
 
 
-def open_device():
+def product_matches(d, product):
+    return product.casefold() in (d.get("product_string") or "").casefold()
+
+
+def find_devices(product):
+    return [d for d in raw_hid_devices() if product_matches(d, product)]
+
+
+def open_device(product):
     announced = False
     while True:
-        devices = find_devices()
+        devices = find_devices(product)
         if devices:
             d = devices[0]
             log("conectado: %s" % (d.get("product_string") or d["path"]))
             return Device(d["path"])
         if not announced:
-            log("teclado não encontrado (Raw HID 0xFF60/0x61); tentando a cada 2 s")
+            log('teclado não encontrado (Raw HID 0xFF60/0x61, produto com "%s"); tentando a cada 2 s' % product)
             announced = True
         time.sleep(2)
 
@@ -383,7 +395,7 @@ def run(dev, delay_s):
 def cmd_daemon(args):
     delay_s = args.delay_ms / 1000.0
     while True:
-        dev = open_device()
+        dev = open_device(args.product)
         try:
             run(dev, delay_s)
         except (OSError, IOError, ValueError) as e:
@@ -415,23 +427,37 @@ def cmd_send_file(args):
 
 
 def cmd_list(args):
-    devices = find_devices()
-    if not devices:
-        print("nenhum dispositivo Raw HID 0xFF60/0x61 encontrado")
-    for d in devices:
+    devices = raw_hid_devices()
+    matches = [d for d in devices if product_matches(d, args.product)]
+    others = [d for d in devices if not product_matches(d, args.product)]
+    if not matches:
+        print('nenhum dispositivo Raw HID 0xFF60/0x61 com "%s" no nome do produto' % args.product)
+    for d in matches:
         print("%s  %s" % (d.get("product_string"), d["path"]))
+    if others:
+        print(
+            '\n%d outro(s) Raw HID 0xFF60/0x61 ignorado(s) pelo filtro "%s": %s'
+            % (len(others), args.product, ", ".join(str(d.get("product_string")) for d in others))
+        )
+    print('\nfiltro: --product "%s" (padrão "%s"); --product "" aceita qualquer nome' % (args.product, PRODUCT))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("daemon", help="responde aos pulls e recebe relays")
+    product = argparse.ArgumentParser(add_help=False)
+    product.add_argument(
+        "--product",
+        default=PRODUCT,
+        help='só teclados cujo nome de produto contém este texto (padrão "%s"; "" aceita qualquer um)' % PRODUCT,
+    )
+    p = sub.add_parser("daemon", parents=[product], help="responde aos pulls e recebe relays")
     p.add_argument("--delay-ms", type=float, default=2.0, help="pausa entre blocos enviados (padrão 2)")
     p.set_defaults(func=cmd_daemon)
     p = sub.add_parser("send-file", help="põe um arquivo na fila para o próximo &clip_pull")
     p.add_argument("path")
     p.set_defaults(func=cmd_send_file)
-    p = sub.add_parser("list", help="lista os dispositivos Raw HID encontrados")
+    p = sub.add_parser("list", parents=[product], help="lista os teclados encontrados")
     p.set_defaults(func=cmd_list)
     args = parser.parse_args()
     try:

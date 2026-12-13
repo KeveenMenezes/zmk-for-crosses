@@ -111,6 +111,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python clip_agent.py daemon    # teste em primeiro plano
 ```
 
+O agente só usa dispositivos Raw HID cujo nome de produto contém `Crosses` (o teclado se chama
+`Crosses 36`): outro teclado QMK/VIA/ZMK conectado usa a mesma usage page. Com outro nome, passe
+`--product "<parte do nome>"` ao `daemon` e ao `list` (`--product ""` aceita qualquer um); o `list` mostra
+também os que o filtro ignorou.
+
 Para rodar no login, preencha o modelo `local.clip-agent.plist`:
 
 ```sh
