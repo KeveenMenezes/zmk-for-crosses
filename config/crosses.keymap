@@ -198,16 +198,19 @@
             >;
         };
 
-        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Polegares esquerdos: clique direito ·
-        // Scroll (segurar) · clique; canto externo de baixo à esquerda (o &to NUM do Base): Snipe (segurar).
-        // Essas quatro posições estão em excluded-positions; qualquer outra tecla desliga o layer e digita normal.
+        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Home row esquerda, onde ficam I · E · A · U:
+        // clique direito (anelar) · Scroll (segurar, médio) · clique (indicador) · clique do meio (indicador, para
+        // dentro). Polegares com os modificadores puros, cada um onde já mora no Base: Ctrl (espaço), Shift
+        // (backspace), Alt (enter), Cmd; seguram na hora, para Cmd/Shift/Alt+clique e arrastar. Canto externo de baixo
+        // à esquerda (o &to NUM do Base): Snipe (segurar). Essas posições estão em excluded-positions; qualquer outra
+        // tecla desliga o layer e digita normal.
         Mouse {
             display-name = "Mouse";
             bindings = <
 &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&mo SNIPE  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                        &mkp RCLK  &mo SCROLL  &mkp LCLK  &trans  &trans  &trans
+&trans     &trans  &mkp RCLK  &mo SCROLL  &mkp LCLK  &mkp MCLK  &trans  &trans  &trans  &trans  &trans  &trans
+&mo SNIPE  &trans  &trans     &trans      &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans
+                        &trans  &trans  &kp LEFT_CONTROL  &kp RIGHT_SHIFT  &kp LEFT_ALT  &kp LEFT_GUI
             >;
         };
 
@@ -230,7 +233,7 @@
             >;
         };
 
-        // Segurando &mo SCROLL (tecla do E no layer Mouse, onde era o clique do meio), o trackball rola
+        // Segurando &mo SCROLL (tecla do E no layer Mouse), o trackball rola
         // (nó scroller do trackball_listener no overlay)
         Scroll {
             display-name = "Scroll";

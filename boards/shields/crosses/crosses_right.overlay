@@ -85,13 +85,14 @@
         // mexer a bola liga o layer Mouse (4) por 450 ms após o último movimento
         input-processors = <&zip_temp_layer 4 450>;
 
-        // Segurando &mo SCROLL: a bola rola. 1 tick a cada 6 contagens (= SCROLL_TICK 6 de antes),
-        // guardando o resto. Sentido igual ao driver antigo: roda vertical = -y, horizontal = +x.
+        // Segurando &mo SCROLL: a bola rola. 1 tick a cada 12 contagens (metade da velocidade dos 6 de antes,
+        // que rolava forte demais), guardando o resto. Mais lento: suba o 12; mais rápido: desça.
+        // Sentido igual ao driver antigo: roda vertical = -y, horizontal = +x.
         scroller {
             layers = <6>;
             input-processors = <&zip_xy_to_scroll_mapper>,
                                <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>,
-                               <&zip_scroll_scaler 1 6>;
+                               <&zip_scroll_scaler 1 12>;
             process-next;
         };
 
@@ -107,10 +108,11 @@
 // Automouse nativo do ZMK:
 //  - require-prior-idle-ms: não liga o Mouse se alguma tecla foi apertada nos últimos 400 ms
 //    (a bola tremendo enquanto você digita não vira clique)
-//  - excluded-positions: os três polegares esquerdos (clique dir. · Scroll · clique) e o Snipe (24, canto
-//    externo de baixo à esquerda) não desligam o layer; qualquer outra tecla desliga na hora. Sem o 24,
-//    segurar o Snipe desligaria o Mouse e os cliques dos polegares cairiam no Base.
+//  - excluded-positions: não desligam o layer os cliques da home row esquerda (14 I = clique dir., 15 E =
+//    Scroll, 16 A = clique, 17 U = clique do meio), o Snipe (24, canto externo de baixo à esquerda) e os
+//    modificadores dos polegares (38 Ctrl, 39 Shift, 40 Alt, 41 Cmd); qualquer outra tecla desliga na hora.
+//    Sem o 24, segurar o Snipe desligaria o Mouse e os cliques cairiam no Base.
 &zip_temp_layer {
     require-prior-idle-ms = <400>;
-    excluded-positions = <24 36 37 38>;
+    excluded-positions = <14 15 16 17 24 38 39 40 41>;
 };
