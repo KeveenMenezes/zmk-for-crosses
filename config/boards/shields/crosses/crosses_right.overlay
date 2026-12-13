@@ -81,9 +81,10 @@
 // Automouse nativo do ZMK:
 //  - require-prior-idle-ms: não liga o Mouse se alguma tecla foi apertada nos últimos 400 ms
 //    (a bola tremendo enquanto você digita não vira clique)
-//  - excluded-positions: os três polegares esquerdos (clique dir. · Scroll · clique) não desligam o
-//    layer; qualquer outra tecla desliga na hora
+//  - excluded-positions: os três polegares esquerdos (clique dir. · Scroll · clique) e o Snipe (24, canto
+//    externo de baixo à esquerda) não desligam o layer; qualquer outra tecla desliga na hora. Sem o 24,
+//    segurar o Snipe desligaria o Mouse e os cliques dos polegares cairiam no Base.
 &zip_temp_layer {
     require-prior-idle-ms = <400>;
-    excluded-positions = <36 37 38>;
+    excluded-positions = <24 36 37 38>;
 };

@@ -161,14 +161,15 @@
             >;
         };
 
-        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Só os polegares esquerdos mudam:
-        // clique direito · Scroll (segurar) · clique. Qualquer outra tecla desliga o layer e digita normal.
+        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Polegares esquerdos: clique direito ·
+        // Scroll (segurar) · clique; canto externo de baixo à esquerda (o &to NUM do Base): Snipe (segurar).
+        // Essas quatro posições estão em excluded-positions; qualquer outra tecla desliga o layer e digita normal.
         Mouse {
             display-name = "Mouse";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&mo SNIPE  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                         &mkp RCLK  &mo SCROLL  &mkp LCLK  &trans  &trans  &trans
             >;
         };
@@ -203,7 +204,8 @@
             >;
         };
 
-        // Segurando &mo SNIPE (layer Mouse), o trackball fica lento e preciso (snipe-layers)
+        // Segurando &mo SNIPE (canto externo de baixo à esquerda no layer Mouse), o trackball fica lento e
+        // preciso (snipe-layers). Os cliques dos polegares continuam funcionando enquanto segura.
         Snipe {
             display-name = "Snipe";
             bindings = <
