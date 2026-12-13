@@ -38,7 +38,7 @@ layers:
   - V
   - CapsWord
   - {t: Pontuacao, h: Fluxo}
-  - {t: ESC, h: NumSetas}
+  - {t: Esc, h: NumSetas}
   - {t: Space, h: Ctrl}
   - {t: BSPC, h: Shift}
   - {t: Enter, h: Alt}
@@ -83,7 +83,7 @@ layers:
   - .
   - ''
   - ''
-  - {type: held}
+  - ''
   - ''
   - {t: Shift, h: sticky}
   - {t: Alt, h: sticky}
@@ -156,7 +156,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - Snipe
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -181,7 +181,7 @@ layers:
   - aba ◀
   - aba ▶
   - split →
-  - aero service
+  - clip pull
   - observ.
   - obsidian
   - scratch
@@ -193,11 +193,11 @@ layers:
   - pane ←
   - pane →
   - split ↓
-  - aero windows
+  - clip b64
   - personal
   - client
   - work
-  - aero resize
+  - clip send
   - clipboard
   - mapa teclado
   - goto
@@ -205,12 +205,12 @@ layers:
   - pane ↓
   - pane ↑
   - shell flut.
-  - aero move
+  - clip type
   - code
   - infra
   - term
   - infra w·p
-  - float/tile
+  - clip clear
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -285,7 +285,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {type: held}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
