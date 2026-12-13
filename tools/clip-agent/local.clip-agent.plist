@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template: replace __PYTHON__ (python3 with hidapi installed, e.g. a venv's bin/python3),
+  __AGENT__ (absolute path of clip_agent.py) and __HOME__, then copy to
+  ~/Library/LaunchAgents/local.clip-agent.plist and run
+  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.clip-agent.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.clip-agent</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__PYTHON__</string>
+        <string>__AGENT__</string>
+        <string>daemon</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Interactive</string>
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/clip-agent.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/clip-agent.log</string>
+</dict>
+</plist>

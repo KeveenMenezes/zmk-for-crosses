@@ -2,3 +2,46 @@ config ZMK_BEHAVIOR_OTA_ALL
     bool
     default y
     depends on DT_HAS_ZMK_BEHAVIOR_OTA_ALL_ENABLED
+
+config ZMK_CLIP
+    bool "Clipboard bridge over Raw HID (src/clip, docs/clipboard.md)"
+    default y
+    depends on RAW_HID
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+    depends on DT_HAS_ZMK_BEHAVIOR_CLIP_PULL_ENABLED
+    select CRC
+
+if ZMK_CLIP
+
+config ZMK_CLIP_BUFFER_SIZE
+    int "Clipboard buffer size in bytes (larger payloads are rejected)"
+    default 32768
+
+config ZMK_CLIP_PULL_WINDOW_MS
+    int "How long host data is accepted after a pull, and between two messages of a transfer"
+    default 10000
+
+config ZMK_CLIP_CLEAR_TIMEOUT_MS
+    int "Wipe the buffer this long after it was filled"
+    default 300000
+
+config ZMK_CLIP_REPORT_DELAY_MS
+    int "Delay between two HID reports while typing or sending"
+    default 5
+
+config ZMK_CLIP_B64_PREFIX
+    string "Command typed before the base64 payload"
+    default "base64 -D | pbcopy"
+
+config ZMK_CLIP_US_INTL_DEAD_KEYS
+    bool "Type a space after dead-key characters of the US International layout"
+    default y
+    help
+      On US International the quote, double quote, backtick, tilde and caret keys are dead keys:
+      they wait for the next key. A space after each one makes the character come out as is.
+
+config ZMK_CLIP_TX_STACK_SIZE
+    int "Stack size of the Raw HID send thread"
+    default 1536
+
+endif # ZMK_CLIP

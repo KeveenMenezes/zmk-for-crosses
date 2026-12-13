@@ -51,6 +51,16 @@ The most mature visual web editor in the community, deeply integrated with your 
 
 ---
 
+## 📋 Clipboard Bridge (this fork)
+
+Copy on one computer, deliver on another paired to a different Bluetooth profile: `&clip_pull` asks the
+host agent (`tools/clip-agent/clip_agent.py`, Raw HID usage page `0xFF60`) for its clipboard; after
+switching profiles, `&clip_b64` / `&clip_type` type it and `&clip_send` relays it to that host's agent.
+32 KB limit, RAM only. Setup (re-pair the 4 Bluetooth profiles), limits and security rules:
+[docs/clipboard.md](docs/clipboard.md) (Portuguese).
+
+---
+
 ## 📝 Acknowledge & Support
 
 *   **Documentation Note**: This documentation was drafted with AI assistance and thoroughly reviewed/refined by the author to guarantee technical accuracy. We apologize for any minor linguistic nuances or awkward phrasing resulting from automation.

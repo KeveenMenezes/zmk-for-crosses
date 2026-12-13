@@ -81,6 +81,40 @@
             display-name = "OTA both";
         };
 
+        // Ponte de clipboard (src/clip, docs/clipboard.md), só no central (tem o Raw HID): pull pede o
+        // clipboard ao agente do computador ativo; depois de trocar de perfil, b64 digita em base64 num
+        // terminal (bytes exatos), type digita o texto, send repassa ao agente do outro; clear apaga o buffer.
+        // Qualquer um deles durante a digitação ou o envio só interrompe. Nós com até 8 caracteres.
+        clip_pull: clippull {
+            compatible = "zmk,behavior-clip-pull";
+            #binding-cells = <0>;
+            display-name = "Clip pull";
+        };
+
+        clip_b64: clipb64 {
+            compatible = "zmk,behavior-clip-b64";
+            #binding-cells = <0>;
+            display-name = "Clip b64";
+        };
+
+        clip_type: cliptype {
+            compatible = "zmk,behavior-clip-type";
+            #binding-cells = <0>;
+            display-name = "Clip type";
+        };
+
+        clip_send: clipsend {
+            compatible = "zmk,behavior-clip-send";
+            #binding-cells = <0>;
+            display-name = "Clip send";
+        };
+
+        clip_clear: clipclr {
+            compatible = "zmk,behavior-clip-clear";
+            #binding-cells = <0>;
+            display-name = "Clip clear";
+        };
+
         // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Fluxo
         slmo: slmo {
             compatible = "zmk,behavior-hold-tap";
@@ -182,13 +216,15 @@
         //   espaço). Polegares direitos = hub de tarefas · trocar aba (^b ^a → picker de abas) · agente notificado.
         // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
         // NumSetas (Fluxo + 5 = workspace 5); 4/5/6 são perfis do Chrome (personal · client · work). Coluna de fora:
-        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · flutuar/ladrilhar.
+        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · clip clear.
+        // Ponte de clipboard: coluna interna = clip pull · clip b64 · clip type; clip send acima do infra
+        // (no lugar dos modos service/windows/move/resize e do flutuar/ladrilhar do AeroSpace).
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
-&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
-&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
+&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &clip_pull               &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &clip_b64                &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &clip_send             &kp LC(LA(LG(V)))
+&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &clip_type               &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &clip_clear
                                          &trans       &trans       &trans        &hx LC(T)        &hx LC(A)   &hx O
             >;
         };

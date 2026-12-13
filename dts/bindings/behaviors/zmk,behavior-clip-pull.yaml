@@ -1,0 +1,7 @@
+description: |
+  Clipboard bridge (src/clip/clip.c, docs/clipboard.md). Asks the active host's clip agent for its clipboard (or a queued file) over Raw HID; the data lands in a RAM buffer.
+  Pressing any clip behavior while the keyboard is typing or sending aborts that instead.
+
+compatible: "zmk,behavior-clip-pull"
+
+include: zero_param.yaml

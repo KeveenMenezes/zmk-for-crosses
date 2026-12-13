@@ -1,0 +1,149 @@
+# Ponte de clipboard
+
+Copiar um trecho (ou um arquivo pequeno) num computador e entregar em outro conectado a outro perfil
+Bluetooth do teclado. O teclado não enxerga o clipboard do computador: a origem precisa do agente
+(`tools/clip-agent/`), que manda os dados por Raw HID. O destino recebe digitando (sem instalar
+nada) ou pelo agente (bytes exatos, arquivos).
+
+Firmware: `src/clip/` (módulo deste repositório), sobre o [`zmk-raw-hid`](https://github.com/zzeneg/zmk-raw-hid)
+fixado no commit compatível com o ZMK v0.3 (`config/west.yml`). Só o central (metade direita) tem o
+Raw HID: `build.yaml` compila `crosses_right raw_hid_adapter`.
+
+## Fluxo
+
+1. **No computador A**, copie normalmente (⌘C).
+2. Segure o polegar esquerdo externo (Fluxo) e aperte **clip pull** (coluna interna da direita, linha
+   de cima). O teclado pede o conteúdo; o agente de A responde com o clipboard e o teclado guarda tudo
+   num buffer em RAM. Espere a notificação "clipboard no teclado" do agente antes de trocar de perfil.
+3. Troque para o computador B (`&bt BT_SEL n` no layer Func).
+4. No B, escolha como entregar:
+   - **clip b64** (coluna interna, home row) — recomendado. Com um terminal em foco, o teclado digita
+     `base64 -D | pbcopy`, Enter, o conteúdo em base64 (linhas de 76 colunas), Enter e Ctrl+D. Os bytes
+     exatos vão para o clipboard do B; depois é só ⌘V. O alfabeto do base64 não tem teclas mortas e o
+     editor não interfere. O B não precisa de nada instalado.
+   - **clip type** (coluna interna, linha de baixo) — digita o texto direto onde estiver o cursor. Só
+     ASCII: cada caractere fora do ASCII vira `?`. Editores com auto-indent/auto-pairs (LazyVim, VS Code)
+     reinterpretam o que chega; no Vim use `:set paste` antes. Com `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS`
+     (padrão), cada `' " ` ~ ^` vai seguido de espaço, para o layout US Internacional; em US puro isso
+     sobra um espaço depois deles (desligue a opção).
+   - **clip send** (home row, acima do "infra") — manda o buffer ao agente do B, que põe texto no
+     clipboard (`pbcopy`) ou grava arquivo em `~/Downloads`. Exige o agente no B.
+5. O buffer é apagado depois de digitar ou enviar. **clip clear** (canto de baixo à direita) apaga na
+   hora.
+
+Qualquer tecla clip apertada enquanto o teclado digita ou envia **só interrompe** (nada mais acontece);
+o buffer fica até o timeout. Com o buffer vazio, b64/type/send não fazem nada.
+
+### Arquivos
+
+```sh
+tools/clip-agent/clip_agent.py send-file ~/caminho/arquivo.pdf   # no A, com o daemon rodando
+```
+
+O próximo **clip pull** manda o arquivo (nome com até 23 bytes) em vez do clipboard. No B:
+**clip send** grava em `~/Downloads/<nome>` (sem sobrescrever), ou **clip b64** com o prefixo trocado
+para gravar direto, por exemplo `CONFIG_ZMK_CLIP_B64_PREFIX="base64 -D > ~/Downloads/arquivo"`.
+
+## Limites
+
+| | |
+|---|---|
+| Tamanho | 32 KB (`CONFIG_ZMK_CLIP_BUFFER_SIZE`). O agente recusa antes de enviar; o teclado recusa o que passar. |
+| Digitação por Bluetooth | ~100 caracteres/s com o padrão (2 relatórios por caractere, 5 ms cada); até ~200/s baixando `CONFIG_ZMK_CLIP_REPORT_DELAY_MS`, limitado pelo intervalo de conexão que o macOS escolhe. O teclado espera quando a fila de relatórios do ZMK enche, para não perder caractere. |
+| Tempo | base64 ocupa +33 %: 4 KB ≈ 5.500 caracteres ≈ 1 min; 32 KB ≈ 7 min. |
+| Relay (clip send) e pull | 27 bytes por relatório; poucos KB/s. 32 KB em ~10 s. |
+| Layout do destino | US ou US Internacional. Caps Lock ligado inverte as letras: desligue antes. |
+
+Para arquivos maiores, ou quando os computadores se enxergam na rede, AirDrop, LocalSend, Taildrop
+ou `scp` são melhores.
+
+## Segurança
+
+- O teclado **só aceita dados do computador enquanto um clip pull apertado no teclado está pendente**:
+  o início tem que chegar até 10 s depois do pull (`CONFIG_ZMK_CLIP_PULL_WINDOW_MS`) e cada bloco até
+  10 s depois do anterior. Qualquer outra coisa é ignorada; transferência com erro (ordem, tamanho,
+  CRC) é descartada e o teclado responde NACK. Um computador não consegue mandar o teclado digitar no
+  outro.
+- Nada é digitado sem uma tecla física.
+- O buffer fica **só em RAM**: apagado depois de digitar/enviar, 5 min depois de preenchido
+  (`CONFIG_ZMK_CLIP_CLEAR_TIMEOUT_MS`) e quando o teclado entra em sono.
+- O pedido (pull) e o relay vão para o perfil Bluetooth **ativo** e também pela USB, se o cabo estiver
+  num computador. Com cabo num computador e Bluetooth em outro, os dois agentes recebem: o teclado aceita
+  só o primeiro que responder ao pull; um relay chega aos dois.
+- O agente lê o clipboard sempre que o teclado pede. Quem tem o teclado em mãos consegue puxar o
+  clipboard do computador ativo.
+
+### Máquina do trabalho
+
+Um agente que lê o clipboard e manda para um dispositivo externo pode ser bloqueado ou sinalizado pelo
+EDR/DLP corporativo, e copiar código da empresa para fora pode violar a política de segurança. O risco
+foi aceito; confira a política antes de instalar o agente numa máquina corporativa. Sem agente lá, a
+máquina do trabalho ainda pode ser **destino** por clip b64/clip type (o teclado só digita).
+
+## Instalação
+
+### Firmware
+
+1. Grave o firmware novo nas duas metades (a esquerda não muda, mas mantenha as duas na mesma versão).
+2. **Pareie de novo os 4 perfis Bluetooth.** O Raw HID acrescenta um serviço HID e o macOS guarda o
+   descritor antigo: em cada computador, esqueça o teclado (Ajustes do Sistema → Bluetooth → ⓘ →
+   Esquecer), apague o perfil no teclado (`&bt BT_CLR` com o perfil selecionado) e pareie de novo.
+
+### Agente (macOS)
+
+```sh
+cd tools/clip-agent
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python clip_agent.py list      # deve listar o teclado (usage page 0xFF60)
+.venv/bin/python clip_agent.py daemon    # teste em primeiro plano
+```
+
+Para rodar no login, preencha o modelo `local.clip-agent.plist`:
+
+```sh
+sed -e "s|__PYTHON__|$PWD/.venv/bin/python|" -e "s|__AGENT__|$PWD/clip_agent.py|" -e "s|__HOME__|$HOME|" \
+    local.clip-agent.plist > ~/Library/LaunchAgents/local.clip-agent.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.clip-agent.plist
+tail -f ~/Library/Logs/clip-agent.log
+```
+
+Se o macOS pedir, libere o Python em Ajustes do Sistema → Privacidade e Segurança → Monitoramento de
+Entrada.
+
+## Protocolo
+
+Cada mensagem é um relatório Raw HID de 32 bytes (usage page `0xFF60`, usage `0x61`). Byte 0 = comando;
+inteiros em little endian; bytes que sobram são zero. `tag` identifica uma transferência (quem inicia
+escolhe; as respostas repetem). CRC = CRC-32 IEEE do conteúdo inteiro (igual a `zlib.crc32`).
+
+Teclado → computador:
+
+| Cmd | Nome | Campos |
+|---|---|---|
+| `C1` | PULL_REQUEST | [1] versão (1), [2..5] tamanho máximo |
+| `C2` | ACK | [1] tag, [2..5] tamanho recebido |
+| `C3` | NACK | [1] tag, [2] motivo, [3..4] seq esperada |
+| `C4` | SEND_BEGIN | igual a BEGIN |
+| `C5` | SEND_CHUNK | igual a CHUNK |
+| `C6` | SEND_END | igual a END |
+
+Computador → teclado:
+
+| Cmd | Nome | Campos |
+|---|---|---|
+| `D1` | BEGIN | [1] tag, [2] tipo (0 texto, 1 arquivo), [3..6] tamanho total, [7] tamanho do nome (≤ 23), [8..30] nome |
+| `D2` | CHUNK | [1] tag, [2..3] seq (a partir de 0), [4] tamanho (1–27), [5..31] dados |
+| `D3` | END | [1] tag, [2..5] CRC |
+| `D4` | SEND_ACK | [1] tag |
+| `D5` | SEND_NACK | [1] tag, [2] motivo |
+
+Motivos de NACK: 1 tempo esgotado, 2 maior que o buffer, 3 seq fora de ordem, 4 tamanho errado,
+5 CRC, 6 vazio, 7 mensagem inválida.
+
+**Pull:** teclado `PULL_REQUEST` → agente `BEGIN`, `CHUNK`…, `END` → teclado `ACK` (dados no buffer) ou
+`NACK` (descartado). BEGIN fora de um pull pendente é ignorado; depois do primeiro BEGIN aceito, mensagens
+com outro tag são ignoradas.
+
+**Relay:** teclado `SEND_BEGIN`, `SEND_CHUNK`…, `SEND_END` → agente `SEND_ACK` (entregue; o teclado apaga
+o buffer) ou `SEND_NACK` (o teclado tenta mais uma vez, com o dobro da pausa). Sem resposta em 10 s, o
+buffer fica até o timeout.

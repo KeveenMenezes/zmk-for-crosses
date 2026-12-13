@@ -1,0 +1,7 @@
+description: |
+  Clipboard bridge (src/clip/clip.c, docs/clipboard.md). Sends the buffer over Raw HID to the clip agent on the active host (store-and-forward relay).
+  Pressing any clip behavior while the keyboard is typing or sending aborts that instead.
+
+compatible: "zmk,behavior-clip-send"
+
+include: zero_param.yaml
