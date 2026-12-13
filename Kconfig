@@ -42,6 +42,15 @@ config ZMK_CLIP_TYPE_DELAY_MS
       queue (typing waits while it holds 4 reports); over USB each report already waits for the
       previous one to go out (1 ms polling).
 
+config ZMK_CLIP_MERGE_REPORTS
+    bool "Experimental: one keyboard report per typed character"
+    help
+      When the next key uses the same modifiers (Shift or none) as the key that is down and is a
+      different key, release one and press the other in a single report: one report per character
+      instead of two, about twice as fast. Repeated keys, modifier changes and Ctrl+D still get a
+      release report first. Experimental: a host that handles the press before the release of the
+      same report could repeat or reorder characters.
+
 config ZMK_CLIP_RELAY_CHUNK_DELAY_MS
     int "Delay after each Raw HID report sent to the host (relay chunks, control messages)"
     default 2

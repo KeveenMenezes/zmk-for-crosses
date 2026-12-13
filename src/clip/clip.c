@@ -419,6 +419,8 @@ static struct {
     bool pending_space;
     bool key_down;
     struct keystroke down;
+    bool have_next; /* `next` was taken from the stream but not typed yet */
+    struct keystroke next;
     int64_t last_report; /* uptime of the last report sent (stall watchdog) */
     bool paused_logged;
 } ty;
@@ -679,6 +681,36 @@ static void type_wait(k_timeout_t retry) {
             CONFIG_ZMK_CLIP_STALL_TIMEOUT_MS);
 }
 
+/*
+ * CONFIG_ZMK_CLIP_MERGE_REPORTS: release the key that is down and press the next one in the same
+ * report, when both use the same modifiers (Shift or none) and are different keys. Returns false
+ * when the release needs a report of its own.
+ */
+static bool type_merged(void) {
+    if (!ty.have_next) {
+        ty.have_next = next_key(&ty.next);
+        if (!ty.have_next) {
+            return false; /* end of the text (next_key keeps returning false) */
+        }
+    }
+
+    const struct keystroke *n = &ty.next;
+    if (n->mods != ty.down.mods || n->usage == ty.down.usage || (n->mods & ~MOD_LSFT)) {
+        return false;
+    }
+    /* Our own modifiers are registered while the key is down; anything else is the user's. */
+    if (zmk_hid_get_explicit_mods() & ~ty.down.mods) {
+        return false;
+    }
+
+    zmk_hid_keyboard_release(ty.down.usage);
+    zmk_hid_keyboard_press(n->usage);
+    send_key_report();
+    ty.down = *n;
+    ty.have_next = false;
+    return true;
+}
+
 /* System work queue only. */
 static void type_step(struct k_work *work) {
     k_mutex_lock(&clip_lock, K_FOREVER);
@@ -694,7 +726,9 @@ static void type_step(struct k_work *work) {
     }
 
     if (ty.key_down) {
-        release_down_key();
+        if (!IS_ENABLED(CONFIG_ZMK_CLIP_MERGE_REPORTS) || !type_merged()) {
+            release_down_key();
+        }
         k_work_reschedule(&type_work, TYPE_DELAY);
         return;
     }
@@ -716,7 +750,10 @@ static void type_step(struct k_work *work) {
     ty.paused_logged = false;
 
     struct keystroke k;
-    if (!next_key(&k)) {
+    if (ty.have_next) {
+        k = ty.next;
+        ty.have_next = false;
+    } else if (!next_key(&k)) {
         k_mutex_lock(&clip_lock, K_FOREVER);
         wipe_locked();
         state = CLIP_IDLE;
