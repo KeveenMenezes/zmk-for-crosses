@@ -9,27 +9,32 @@ Firmware: `src/clip/` (módulo deste repositório), sobre o [`zmk-raw-hid`](http
 fixado no commit compatível com o ZMK v0.3 (`config/west.yml`). Só o central (metade direita) tem o
 Raw HID: `build.yaml` compila `crosses_right raw_hid_adapter`.
 
-## Fluxo
+## Como usar
+
+As teclas ficam no layer **Func**, que vale para uma tecla: aperte Func (`&sl FUNC`, linha de baixo da
+mão esquerda) e depois a tecla clip. À direita, na coluna ao lado da de fora: clip pull (linha de cima),
+clip b64 (home row), clip type (linha de baixo). clip send fica na posição do próprio Func (Func duas
+vezes) e clip clear no polegar esquerdo externo.
 
 1. **No computador A**, copie normalmente (⌘C).
-2. Segure o polegar esquerdo externo (Fluxo) e aperte **clip pull** (coluna interna da direita, linha
-   de cima). O teclado pede o conteúdo; o agente de A responde com o clipboard e o teclado guarda tudo
-   num buffer em RAM. Espere a notificação "clipboard no teclado" do agente antes de trocar de perfil.
+2. Aperte Func e **clip pull**. O teclado pede o conteúdo; o agente de A responde com o clipboard e o
+   teclado guarda tudo num buffer em RAM. Espere a notificação "clipboard no teclado" do agente antes de
+   trocar de perfil.
 3. Troque para o computador B (`&bt BT_SEL n` no layer Func).
 4. No B, escolha como entregar:
-   - **clip b64** (coluna interna, home row) — recomendado. Com um terminal em foco, o teclado digita
-     `base64 -D | pbcopy`, Enter, o conteúdo em base64 (linhas de 76 colunas), Enter e Ctrl+D. Os bytes
-     exatos vão para o clipboard do B; depois é só ⌘V. O alfabeto do base64 não tem teclas mortas e o
-     editor não interfere. O B não precisa de nada instalado.
-   - **clip type** (coluna interna, linha de baixo) — digita o texto direto onde estiver o cursor. Só
-     ASCII: cada caractere fora do ASCII vira `?`. Editores com auto-indent/auto-pairs (LazyVim, VS Code)
-     reinterpretam o que chega; no Vim use `:set paste` antes. Com `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS`
-     (padrão), cada `' " ` ~ ^` vai seguido de espaço, para o layout US Internacional; em US puro isso
-     sobra um espaço depois deles (desligue a opção).
-   - **clip send** (home row, acima do "infra") — manda o buffer ao agente do B, que põe texto no
-     clipboard (`pbcopy`) ou grava arquivo em `~/Downloads`. Exige o agente no B.
-5. O buffer é apagado depois de digitar ou enviar. **clip clear** (canto de baixo à direita) apaga na
-   hora.
+   - **clip b64** — recomendado. Com um terminal em foco, o teclado digita `base64 -D | pbcopy`, Enter,
+     o conteúdo em base64 (linhas de 76 colunas), Enter e Ctrl+D. Os bytes exatos vão para o clipboard
+     do B; depois é só ⌘V. O alfabeto do base64 não tem teclas mortas e o editor não interfere. O B não
+     precisa de nada instalado.
+   - **clip type** — digita o texto direto onde estiver o cursor. Só ASCII: cada caractere fora do ASCII
+     vira `?`. Editores com auto-indent/auto-pairs (LazyVim, VS Code) reinterpretam o que chega; no Vim
+     use `:set paste` antes. Com `CONFIG_ZMK_CLIP_US_INTL_DEAD_KEYS` (padrão), cada `' " ` ~ ^` vai
+     seguido de espaço, para o layout US Internacional; em US puro isso sobra um espaço depois deles
+     (desligue a opção).
+   - **clip send** (Func duas vezes) — manda o buffer ao agente do B, que põe texto no clipboard
+     (`pbcopy`) ou grava arquivo em `~/Downloads`. Exige o agente no B.
+5. O buffer é apagado depois de digitar ou enviar. **clip clear** (Func e o polegar esquerdo externo)
+   apaga na hora.
 
 Qualquer tecla clip apertada enquanto o teclado digita ou envia **só interrompe** (nada mais acontece);
 o buffer fica até o timeout. Com o buffer vazio, b64/type/send não fazem nada.

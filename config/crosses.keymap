@@ -185,13 +185,16 @@
 
         // &sl FUNC + 1 tecla: ão/ões e mídia na mão esquerda (descanso), F-keys na direita, sistema nos polegares.
         // reset/boot nos dois cantos externos: em teclado dividido cada um só age na metade em que é apertado.
+        // Ponte de clipboard (docs/clipboard.md): coluna ao lado da de fora, à direita = clip pull · clip b64 ·
+        // clip type; clip send na posição do próprio &sl FUNC (Func duas vezes); clip clear no polegar esquerdo
+        // externo.
         Funcionalidade {
             display-name = "Func";
             bindings = <
-&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &otaall
-&sys_reset    &kp C_VOL_DN      &kp C_VOL_UP      &m_oes                &m_ao               &kp C_MUTE         &kp F10   &kp F4  &kp F5    &kp F6  &none         &sys_reset
-&bootloader   &kp C_PREV        &none             &kp C_PP              &kp C_NEXT          &kp LC(LA(LG(LS(M)))) &kp F11   &kp F1  &kp F2    &kp F3  &none         &bootloader
-                                &none             &kp C_BRI_DN          &kp C_BRI_UP        &kp LG(LS(N4))     &kp LG(LS(N5))     &studio_unlock
+&ota         &bt BT_CLR    &bt BT_SEL 3  &bt BT_SEL 2  &bt BT_SEL 1  &bt BT_SEL 0           &kp F12  &kp F7  &kp F8  &kp F9  &clip_pull  &otaall
+&sys_reset   &kp C_VOL_DN  &kp C_VOL_UP  &m_oes        &m_ao         &kp C_MUTE             &kp F10  &kp F4  &kp F5  &kp F6  &clip_b64   &sys_reset
+&bootloader  &kp C_PREV    &clip_send    &kp C_PP      &kp C_NEXT    &kp LC(LA(LG(LS(M))))  &kp F11  &kp F1  &kp F2  &kp F3  &clip_type  &bootloader
+                                         &clip_clear   &kp C_BRI_DN  &kp C_BRI_UP           &kp LG(LS(N4))  &kp LG(LS(N5))  &studio_unlock
             >;
         };
 
@@ -216,15 +219,13 @@
         //   espaço). Polegares direitos = hub de tarefas · trocar aba (^b ^a → picker de abas) · agente notificado.
         // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
         // NumSetas (Fluxo + 5 = workspace 5); 4/5/6 são perfis do Chrome (personal · client · work). Coluna de fora:
-        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · clip clear.
-        // Ponte de clipboard: coluna interna = clip pull · clip b64 · clip type; clip send acima do infra
-        // (no lugar dos modos service/windows/move/resize e do flutuar/ladrilhar do AeroSpace).
+        // tela cheia · último workspace · ⌃⌥⌘V = histórico do clipboard do Vorssaint; infra · flutuar/ladrilhar.
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &clip_pull               &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
-&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &clip_b64                &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &clip_send             &kp LC(LA(LG(V)))
-&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &clip_type               &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &clip_clear
+&hx LC(R)      &hx LC(E)    &hx LC(G)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx LC(N)      &hx B        &hx W        &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
+&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
                                          &trans       &trans       &trans        &hx LC(T)        &hx LC(A)   &hx O
             >;
         };
