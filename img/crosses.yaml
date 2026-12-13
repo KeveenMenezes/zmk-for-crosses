@@ -99,7 +99,7 @@ layers:
   - F7
   - F8
   - F9
-  - ''
+  - clip pull
   - OTA (both halves)
   - reset
   - VOL DN
@@ -111,11 +111,11 @@ layers:
   - F4
   - F5
   - F6
-  - ''
+  - clip b64
   - reset
   - boot
   - PREV
-  - {type: held}
+  - {t: clip send, type: held}
   - PP
   - NEXT
   - mic mudo
@@ -123,9 +123,9 @@ layers:
   - F1
   - F2
   - F3
-  - ''
+  - clip type
   - boot
-  - ''
+  - clip clear
   - BRI DN
   - BRI UP
   - print área
@@ -181,7 +181,7 @@ layers:
   - aba ◀
   - aba ▶
   - split →
-  - clip pull
+  - aero service
   - observ.
   - obsidian
   - scratch
@@ -193,11 +193,11 @@ layers:
   - pane ←
   - pane →
   - split ↓
-  - clip b64
+  - aero windows
   - personal
   - client
   - work
-  - clip send
+  - aero resize
   - clipboard
   - mapa teclado
   - goto
@@ -205,12 +205,12 @@ layers:
   - pane ↓
   - pane ↑
   - shell flut.
-  - clip type
+  - aero move
   - code
   - infra
   - term
   - infra w·p
-  - clip clear
+  - float/tile
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
