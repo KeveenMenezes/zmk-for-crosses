@@ -1,0 +1,7 @@
+description: |
+  Clipboard bridge (src/clip/clip.c, docs/clipboard.md). Types the buffer as plain text on the active host (US layout, ASCII only).
+  Pressing any clip behavior while the keyboard is typing or sending aborts that instead.
+
+compatible: "zmk,behavior-clip-type"
+
+include: zero_param.yaml

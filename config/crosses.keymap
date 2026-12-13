@@ -3,13 +3,13 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
-// Layers (os números do trackball em crosses_right.overlay usam os mesmos índices)
+// Layers (os números do trackball em crosses_right.overlay usam os mesmos índices).
+// Scroll e Snipe são nós do trackball_listener que valem com o layer ativo, em qualquer ordem;
+// os índices não mudam porque o ZMK Studio guarda as edições do keymap por índice.
 #define BASE   0
 #define PONT   1
 #define NUM    2
 #define FUNC   3
-// O driver do trackball decide rolar/precisão pelo layer ATIVO MAIS ALTO: Scroll e Snipe
-// precisam ficar acima do Mouse (automouse), senão o Mouse ligado esconde os dois.
 #define MOUSE  4
 #define FLUXO  5
 #define SCROLL 6
@@ -27,6 +27,31 @@
         // Evita ctrl+letra em rolagens rápidas e preserva o <leader> (Espaço) do LazyVim.
         // Fica só aqui: no Shift do Backspace isso transformaria um Shift rápido em Backspace.
         spc_ctrl: spc_ctrl {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Esc e Enter dos polegares: com require-prior-idle-ms, durante a digitação viram toque no
+        // momento do aperto (o hold-tap normal só decide ao soltar, ~80–150 ms depois).
+        // Esc: segurar continua ligando o NumSetas; tap-preferred como o &lt.
+        lt_esc: lt_esc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <150>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // Enter/Alt: igual ao &mt. Um Alt+tecla até 150 ms depois de digitar vira Enter+tecla
+        // (o herdr usa alt+N); se incomodar, baixar para 100 ou voltar ao &mt.
+        mt_ent: mt_ent {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
@@ -56,6 +81,40 @@
             display-name = "OTA both";
         };
 
+        // Ponte de clipboard (src/clip, docs/clipboard.md), só no central (tem o Raw HID): pull pede o
+        // clipboard ao agente do computador ativo; depois de trocar de perfil, b64 digita em base64 num
+        // terminal (bytes exatos), type digita o texto, send repassa ao agente do outro; clear apaga o buffer.
+        // Qualquer um deles durante a digitação ou o envio só interrompe. Nós com até 8 caracteres.
+        clip_pull: clippull {
+            compatible = "zmk,behavior-clip-pull";
+            #binding-cells = <0>;
+            display-name = "Clip pull";
+        };
+
+        clip_b64: clipb64 {
+            compatible = "zmk,behavior-clip-b64";
+            #binding-cells = <0>;
+            display-name = "Clip b64";
+        };
+
+        clip_type: cliptype {
+            compatible = "zmk,behavior-clip-type";
+            #binding-cells = <0>;
+            display-name = "Clip type";
+        };
+
+        clip_send: clipsend {
+            compatible = "zmk,behavior-clip-send";
+            #binding-cells = <0>;
+            display-name = "Clip send";
+        };
+
+        clip_clear: clipclr {
+            compatible = "zmk,behavior-clip-clear";
+            #binding-cells = <0>;
+            display-name = "Clip clear";
+        };
+
         // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Fluxo
         slmo: slmo {
             compatible = "zmk,behavior-hold-tap";
@@ -71,8 +130,8 @@
         // herdr: prefixo nativo ctrl+b seguido da tecla da ação (&hx C = nova aba); o ctrl+a
         // (tecla da base) abre o menu which-key do herdr
         ZMK_MACRO1(hx,
-            wait-ms = <30>;
-            tap-ms = <30>;
+            wait-ms = <10>;
+            tap-ms = <10>;
             bindings = <&kp LC(B)>, <&macro_param_1to1>, <&kp MACRO_PLACEHOLDER>;
         )
 
@@ -99,7 +158,7 @@
 &kp DELETE            &kp LC(A)            &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &key_repeat
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
 &to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &caps_word
-                                                        &slmo FLUXO PONT     &lt NUM ESCAPE     &spc_ctrl LEFT_CONTROL SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt LEFT_ALT ENTER    &sk LEFT_GUI
+                                                        &slmo FLUXO PONT     &lt_esc NUM ESCAPE &spc_ctrl LEFT_CONTROL SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &sk LEFT_GUI
             >;
         };
 
@@ -126,25 +185,32 @@
 
         // &sl FUNC + 1 tecla: ão/ões e mídia na mão esquerda (descanso), F-keys na direita, sistema nos polegares.
         // reset/boot nos dois cantos externos: em teclado dividido cada um só age na metade em que é apertado.
+        // Ponte de clipboard (docs/clipboard.md): coluna ao lado da de fora, à direita = clip pull · clip b64 ·
+        // clip type; clip clear na posição do próprio &sl FUNC (Func duas vezes só apaga o buffer, nunca envia);
+        // clip send no polegar esquerdo externo.
         Funcionalidade {
             display-name = "Func";
             bindings = <
-&ota          &bt BT_CLR        &bt BT_SEL 3      &bt BT_SEL 2          &bt BT_SEL 1        &bt BT_SEL 0       &kp F12   &kp F7  &kp F8    &kp F9  &none         &otaall
-&sys_reset    &kp C_VOL_DN      &kp C_VOL_UP      &m_oes                &m_ao               &kp C_MUTE         &kp F10   &kp F4  &kp F5    &kp F6  &none         &sys_reset
-&bootloader   &kp C_PREV        &none             &kp C_PP              &kp C_NEXT          &kp LC(LA(LG(LS(M)))) &kp F11   &kp F1  &kp F2    &kp F3  &none         &bootloader
-                                &none             &kp C_BRI_DN          &kp C_BRI_UP        &kp LG(LS(N4))     &kp LG(LS(N5))     &studio_unlock
+&ota         &bt BT_CLR    &bt BT_SEL 3  &bt BT_SEL 2  &bt BT_SEL 1  &bt BT_SEL 0           &kp F12  &kp F7  &kp F8  &kp F9  &clip_pull  &otaall
+&sys_reset   &kp C_VOL_DN  &kp C_VOL_UP  &m_oes        &m_ao         &kp C_MUTE             &kp F10  &kp F4  &kp F5  &kp F6  &clip_b64   &sys_reset
+&bootloader  &kp C_PREV    &clip_clear   &kp C_PP      &kp C_NEXT    &kp LC(LA(LG(LS(M))))  &kp F11  &kp F1  &kp F2  &kp F3  &clip_type  &bootloader
+                                         &clip_send    &kp C_BRI_DN  &kp C_BRI_UP           &kp LG(LS(N4))  &kp LG(LS(N5))  &studio_unlock
             >;
         };
 
-        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Só os polegares esquerdos mudam:
-        // clique direito · Scroll (segurar) · clique. Qualquer outra tecla desliga o layer e digita normal.
+        // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Home row esquerda, onde ficam I · E · A · U:
+        // clique direito (anelar) · Scroll (segurar, médio) · clique (indicador) · clique do meio (indicador, para
+        // dentro). Polegares com os modificadores puros, cada um onde já mora no Base: Ctrl (espaço), Shift
+        // (backspace), Alt (enter), Cmd; seguram na hora, para Cmd/Shift/Alt+clique e arrastar. Canto externo de baixo
+        // à esquerda (o &to NUM do Base): Snipe (segurar). Essas posições estão em excluded-positions; qualquer outra
+        // tecla desliga o layer e digita normal.
         Mouse {
             display-name = "Mouse";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-                        &mkp RCLK  &mo SCROLL  &mkp LCLK  &trans  &trans  &trans
+&trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &trans  &mkp RCLK  &mo SCROLL  &mkp LCLK  &mkp MCLK  &trans  &trans  &trans  &trans  &trans  &trans
+&mo SNIPE  &trans  &trans     &trans      &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans
+                        &trans  &trans  &kp LEFT_CONTROL  &kp RIGHT_SHIFT  &kp LEFT_ALT  &kp LEFT_GUI
             >;
         };
 
@@ -167,7 +233,8 @@
             >;
         };
 
-        // Segurando &mo SCROLL (tecla do E no layer Mouse, onde era o clique do meio), o trackball rola (scroll-layers no overlay)
+        // Segurando &mo SCROLL (tecla do E no layer Mouse), o trackball rola
+        // (nó scroller do trackball_listener no overlay)
         Scroll {
             display-name = "Scroll";
             bindings = <
@@ -178,7 +245,8 @@
             >;
         };
 
-        // Segurando &mo SNIPE (layer Mouse), o trackball fica lento e preciso (snipe-layers)
+        // Segurando &mo SNIPE (canto externo de baixo à esquerda no layer Mouse), o trackball fica lento e
+        // preciso (nó sniper do trackball_listener). Os cliques dos polegares continuam funcionando enquanto segura.
         Snipe {
             display-name = "Snipe";
             bindings = <

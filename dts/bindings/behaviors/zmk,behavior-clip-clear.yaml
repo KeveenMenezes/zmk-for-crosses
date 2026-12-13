@@ -1,0 +1,7 @@
+description: |
+  Clipboard bridge (src/clip/clip.c, docs/clipboard.md). Wipes the clipboard buffer and cancels a pending pull.
+  Pressing any clip behavior while the keyboard is typing or sending aborts that instead.
+
+compatible: "zmk,behavior-clip-clear"
+
+include: zero_param.yaml

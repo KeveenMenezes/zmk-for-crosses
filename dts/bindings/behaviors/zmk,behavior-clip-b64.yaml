@@ -1,0 +1,7 @@
+description: |
+  Clipboard bridge (src/clip/clip.c, docs/clipboard.md). Types the buffer base64-encoded into a terminal on the active host (prefix command, 76-column lines, Ctrl+D), so the exact bytes reach its clipboard.
+  Pressing any clip behavior while the keyboard is typing or sending aborts that instead.
+
+compatible: "zmk,behavior-clip-b64"
+
+include: zero_param.yaml

@@ -2,3 +2,82 @@ config ZMK_BEHAVIOR_OTA_ALL
     bool
     default y
     depends on DT_HAS_ZMK_BEHAVIOR_OTA_ALL_ENABLED
+
+config ZMK_CLIP
+    bool "Clipboard bridge over Raw HID (src/clip, docs/clipboard.md)"
+    default y
+    depends on RAW_HID
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+    depends on DT_HAS_ZMK_BEHAVIOR_CLIP_PULL_ENABLED
+    select CRC
+
+if ZMK_CLIP
+
+config ZMK_CLIP_BUFFER_SIZE
+    int "Clipboard buffer size in bytes (larger payloads are rejected)"
+    default 32768
+
+config ZMK_CLIP_PULL_WINDOW_MS
+    int "How long host data is accepted after a pull, and between two messages of a transfer"
+    default 10000
+
+config ZMK_CLIP_CLEAR_TIMEOUT_MS
+    int "Wipe the buffer this long after it was filled"
+    default 300000
+
+config ZMK_CLIP_STALL_TIMEOUT_MS
+    int "Abort typing and wipe the buffer after this long without sending a report"
+    default 30000
+    help
+      Typing waits while the Bluetooth report queue is backed up (or the connection dropped) and
+      while a modifier is held on the keyboard. If no report goes out for this long, typing stops,
+      the keys are released and the buffer is wiped.
+
+config ZMK_CLIP_TYPE_DELAY_MS
+    int "Delay after each keyboard report while typing"
+    default 1
+    range 0 100
+    help
+      Two reports per character (press, release). Over Bluetooth the pace is set by the ZMK report
+      queue (typing waits while it holds 4 reports); over USB each report already waits for the
+      previous one to go out (1 ms polling).
+
+config ZMK_CLIP_MERGE_REPORTS
+    bool "Experimental: one keyboard report per typed character"
+    help
+      When the next key uses the same modifiers (Shift or none) as the key that is down and is a
+      different key, release one and press the other in a single report: one report per character
+      instead of two, about twice as fast. Repeated keys, modifier changes and Ctrl+D still get a
+      release report first. Experimental: a host that handles the press before the release of the
+      same report could repeat or reorder characters.
+
+config ZMK_CLIP_RELAY_CHUNK_DELAY_MS
+    int "Delay after each Raw HID report sent to the host (relay chunks, control messages)"
+    default 2
+    range 0 100
+
+config ZMK_CLIP_RELAY_WINDOW
+    int "Relay chunks sent ahead of the host's acknowledgement"
+    default 16
+    range 1 255
+    help
+      The relay sends up to this many chunks past the last one the host's agent confirmed, then
+      waits for its window ack (CLIP_HOST_SEND_WINDOW). A lost chunk costs a rewind to it instead
+      of the whole transfer. Sent to the agent in SEND_BEGIN.
+
+config ZMK_CLIP_B64_PREFIX
+    string "Command typed before the base64 payload"
+    default "base64 -D | pbcopy"
+
+config ZMK_CLIP_US_INTL_DEAD_KEYS
+    bool "Type a space after dead-key characters of the US International layout"
+    default y
+    help
+      On US International the quote, double quote, backtick, tilde and caret keys are dead keys:
+      they wait for the next key. A space after each one makes the character come out as is.
+
+config ZMK_CLIP_TX_STACK_SIZE
+    int "Stack size of the Raw HID send thread (also runs the relay)"
+    default 2048
+
+endif # ZMK_CLIP

@@ -1,4 +1,33 @@
-on: [push, pull_request, workflow_dispatch]
+# Só compila quando muda algo que entra no firmware (README e img/ não disparam).
+# pull_request cobre as branches com PR; push só na main e em tags, para não compilar duas vezes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "config/**"
+      - "boards/**"
+      - "src/**"
+      - "dts/**"
+      - "include/**"
+      - "zephyr/**"
+      - "CMakeLists.txt"
+      - "Kconfig"
+      - "build.yaml"
+      - ".github/workflows/build.yml"
+  push:
+    branches: [main]
+    tags: ["*"]
+    paths:
+      - "config/**"
+      - "boards/**"
+      - "src/**"
+      - "dts/**"
+      - "include/**"
+      - "zephyr/**"
+      - "CMakeLists.txt"
+      - "Kconfig"
+      - "build.yaml"
+      - ".github/workflows/build.yml"
 
 jobs:
   build:

@@ -1,0 +1,3 @@
+# cython-hidapi: wheels for macOS with libhidapi bundled (imports as `hid`).
+# The "hid" package (pyhidapi + brew install hidapi) also works.
+hidapi>=0.14
