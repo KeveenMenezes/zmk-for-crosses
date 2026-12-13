@@ -6,6 +6,8 @@
  
 #include "crosses.dtsi"
 #include <input/processors.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <dt-bindings/zmk/input_transform.h>
 
 &default_transform {
     col-offset = <6>;
@@ -58,23 +60,47 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        // índices iguais aos #define do crosses.keymap: SCROLL 6, SNIPE 7 (acima do MOUSE 4)
-        // O layer Mouse é ligado pelo zip_temp_layer do ZMK (abaixo), não pelo automouse do driver.
-        scroll-layers = <6>;
-        snipe-layers = <7>;
+        // 400 sem divisor = 1600 ÷ 4 de antes; a precisão (Snipe) vem do zip_xy_scaler no listener
+        cpi = <400>;
+        // Orientação: o driver antigo (ORIENTATION_270 + INVERT_X) mandava x = DELTA_Y e y = DELTA_X do
+        // sensor. Aqui swap-xy troca os eixos no próprio sensor (registrador RES_STEP), sem inverter.
+        // CONFERIR NO HARDWARE: se algum eixo sair ao contrário, somar invert-x/invert-y.
+        swap-xy;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
+        // sensor em RUN enquanto o ZMK está ativo: sem o atraso do primeiro movimento depois de parar;
+        // volta ao downshift normal quando o ZMK fica ocioso ou dorme
+        force-awake;
     };
 };
 
-
-
-
-
 / {
+    // Layers pelos mesmos índices dos #define do crosses.keymap: MOUSE 4, SCROLL 6, SNIPE 7.
+    // Um nó filho ativo substitui os processors da raiz; com process-next eles rodam depois dele,
+    // e o zip_temp_layer da raiz mantém o Mouse ligado enquanto rola ou mira.
     trackball_listener {
         compatible = "zmk,input-listener";
         device = <&trackball>;
         // mexer a bola liga o layer Mouse (4) por 450 ms após o último movimento
         input-processors = <&zip_temp_layer 4 450>;
+
+        // Segurando &mo SCROLL: a bola rola. 1 tick a cada 6 contagens (= SCROLL_TICK 6 de antes),
+        // guardando o resto. Sentido igual ao driver antigo: roda vertical = -y, horizontal = +x.
+        scroller {
+            layers = <6>;
+            input-processors = <&zip_xy_to_scroll_mapper>,
+                               <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>,
+                               <&zip_scroll_scaler 1 6>;
+            process-next;
+        };
+
+        // Segurando &mo SNIPE: 1/4 da velocidade (100 efetivo, como o Snipe original), guardando o resto
+        sniper {
+            layers = <7>;
+            input-processors = <&zip_xy_scaler 1 4>;
+            process-next;
+        };
     };
 };
 

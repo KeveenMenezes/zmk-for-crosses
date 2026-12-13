@@ -3,13 +3,13 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
-// Layers (os números do trackball em crosses_right.overlay usam os mesmos índices)
+// Layers (os números do trackball em crosses_right.overlay usam os mesmos índices).
+// Scroll e Snipe são nós do trackball_listener que valem com o layer ativo, em qualquer ordem;
+// os índices não mudam porque o ZMK Studio guarda as edições do keymap por índice.
 #define BASE   0
 #define PONT   1
 #define NUM    2
 #define FUNC   3
-// O driver do trackball decide rolar/precisão pelo layer ATIVO MAIS ALTO: Scroll e Snipe
-// precisam ficar acima do Mouse (automouse), senão o Mouse ligado esconde os dois.
 #define MOUSE  4
 #define FLUXO  5
 #define SCROLL 6
@@ -193,7 +193,8 @@
             >;
         };
 
-        // Segurando &mo SCROLL (tecla do E no layer Mouse, onde era o clique do meio), o trackball rola (scroll-layers no overlay)
+        // Segurando &mo SCROLL (tecla do E no layer Mouse, onde era o clique do meio), o trackball rola
+        // (nó scroller do trackball_listener no overlay)
         Scroll {
             display-name = "Scroll";
             bindings = <
@@ -205,7 +206,7 @@
         };
 
         // Segurando &mo SNIPE (canto externo de baixo à esquerda no layer Mouse), o trackball fica lento e
-        // preciso (snipe-layers). Os cliques dos polegares continuam funcionando enquanto segura.
+        // preciso (nó sniper do trackball_listener). Os cliques dos polegares continuam funcionando enquanto segura.
         Snipe {
             display-name = "Snipe";
             bindings = <
