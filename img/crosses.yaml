@@ -115,7 +115,7 @@ layers:
   - reset
   - boot
   - PREV
-  - {t: clip send, type: held}
+  - {t: clip clear, type: held}
   - PP
   - NEXT
   - mic mudo
@@ -125,7 +125,7 @@ layers:
   - F3
   - clip type
   - boot
-  - clip clear
+  - clip send
   - BRI DN
   - BRI UP
   - print área
