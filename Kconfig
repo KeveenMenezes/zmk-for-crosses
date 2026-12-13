@@ -56,6 +56,15 @@ config ZMK_CLIP_RELAY_CHUNK_DELAY_MS
     default 2
     range 0 100
 
+config ZMK_CLIP_RELAY_WINDOW
+    int "Relay chunks sent ahead of the host's acknowledgement"
+    default 16
+    range 1 255
+    help
+      The relay sends up to this many chunks past the last one the host's agent confirmed, then
+      waits for its window ack (CLIP_HOST_SEND_WINDOW). A lost chunk costs a rewind to it instead
+      of the whole transfer. Sent to the agent in SEND_BEGIN.
+
 config ZMK_CLIP_B64_PREFIX
     string "Command typed before the base64 payload"
     default "base64 -D | pbcopy"
@@ -68,7 +77,7 @@ config ZMK_CLIP_US_INTL_DEAD_KEYS
       they wait for the next key. A space after each one makes the character come out as is.
 
 config ZMK_CLIP_TX_STACK_SIZE
-    int "Stack size of the Raw HID send thread"
-    default 1536
+    int "Stack size of the Raw HID send thread (also runs the relay)"
+    default 2048
 
 endif # ZMK_CLIP

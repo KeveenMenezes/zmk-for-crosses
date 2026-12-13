@@ -134,7 +134,7 @@ Teclado → computador:
 | `C1` | PULL_REQUEST | [1] versão (2), [2..5] tamanho máximo, [6] tamanho do relatório |
 | `C2` | ACK | [1] tag, [2..5] tamanho recebido |
 | `C3` | NACK | [1] tag, [2] motivo, [3..4] seq esperada |
-| `C4` | SEND_BEGIN | igual a BEGIN |
+| `C4` | SEND_BEGIN | igual a BEGIN, mais [31] janela do relay (blocos) |
 | `C5` | SEND_CHUNK | igual a CHUNK |
 | `C6` | SEND_END | igual a END |
 
@@ -147,6 +147,7 @@ Computador → teclado:
 | `D3` | END | [1] tag, [2..5] CRC |
 | `D4` | SEND_ACK | [1] tag |
 | `D5` | SEND_NACK | [1] tag, [2] motivo |
+| `D6` | SEND_WINDOW | [1] tag, [2..3] próxima seq esperada |
 
 Motivos de NACK: 1 tempo esgotado, 2 maior que o buffer, 3 seq fora de ordem, 4 tamanho errado,
 5 CRC, 6 vazio, 7 mensagem inválida.
@@ -156,5 +157,14 @@ Motivos de NACK: 1 tempo esgotado, 2 maior que o buffer, 3 seq fora de ordem, 4 
 com outro tag são ignoradas.
 
 **Relay:** teclado `SEND_BEGIN`, `SEND_CHUNK`…, `SEND_END` → agente `SEND_ACK` (entregue; o teclado apaga
-o buffer) ou `SEND_NACK` (o teclado tenta mais uma vez, com o dobro da pausa). Sem resposta em 10 s, o
-buffer fica até o timeout.
+o buffer) ou `SEND_NACK` (o teclado tenta a transferência inteira mais uma vez). Os blocos seguem
+go-back-N: o teclado manda até a janela (`CONFIG_ZMK_CLIP_RELAY_WINDOW`, 16, informada no SEND_BEGIN)
+além da última seq confirmada, com `CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS` (2 ms) entre eles, e espera um
+`SEND_WINDOW` com a próxima seq que o agente espera. O agente manda `SEND_WINDOW` a cada janela recebida em
+ordem e no último bloco; ao ver um buraco na seq, manda na hora (uma vez) com a seq que falta, e o teclado
+volta para ela; se o teclado reenviar uma seq que ele já tem, manda de novo (o teclado perdeu o anterior).
+Blocos fora de ordem são descartados. Sem `SEND_WINDOW` em 1,5 s, o teclado reenvia a partir da última seq
+confirmada (e o SEND_BEGIN, se nada foi confirmado); desiste depois de 3 esperas seguidas sem resposta. Um
+bloco perdido custa voltar a ele, não a transferência inteira. Sem `SEND_ACK`/`SEND_NACK` em 10 s depois
+do `SEND_END`, ou se o relay desiste, o buffer fica até o timeout. Um relay acima do limite do agente
+recebe `SEND_NACK` (motivo 2) logo no SEND_BEGIN.

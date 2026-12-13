@@ -18,7 +18,9 @@
  * Threads: behaviors, the typing engine and the timeouts run on the system work queue (like the
  * rest of the keymap, so HID report state is only touched there). Raw HID messages arrive on the
  * Bluetooth RX thread or the USB thread. Reports to the host go out from a dedicated work queue,
- * because sending can block on Bluetooth buffers. `clip_lock` guards the shared state.
+ * because sending can block on Bluetooth buffers; the relay runs there too and waits on `relay_sem`
+ * for the host's window acks (go-back-N, every wait with a timeout). `clip_lock` guards the shared
+ * state.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -81,11 +83,12 @@ static uint32_t rx_len;
 static uint16_t rx_seq;
 static uint32_t rx_crc;
 
-/* Relay to the host */
+/* Relay to the host: the relay (clip_tx_q) waits on relay_sem for what the RX handlers store */
 static atomic_t relay_abort;
-static uint8_t relay_tag;
-static bool relay_waiting;
-static bool relay_acked;
+static uint8_t relay_tag;      /* transfer in progress; 0 = none, host messages ignored */
+static bool relay_win_new;     /* a SEND_WINDOW arrived ... */
+static uint16_t relay_win_seq; /* ... with the next seq the host expects */
+static int8_t relay_reply;     /* 1 SEND_ACK, -1 SEND_NACK, 0 none yet */
 static K_SEM_DEFINE(relay_sem, 0, 1);
 
 static void window_expired(struct k_work *work);
@@ -298,11 +301,19 @@ static bool on_end(const uint8_t *d, uint8_t len, uint8_t *reply) {
 }
 
 static void on_send_reply(const uint8_t *d, uint8_t len, bool ack) {
-    if (state != CLIP_SENDING || !relay_waiting || len < 2 || d[1] != relay_tag) {
+    if (state != CLIP_SENDING || relay_tag == 0 || len < 2 || d[1] != relay_tag) {
         return;
     }
-    relay_waiting = false;
-    relay_acked = ack;
+    relay_reply = ack ? 1 : -1;
+    k_sem_give(&relay_sem);
+}
+
+static void on_send_window(const uint8_t *d, uint8_t len) {
+    if (state != CLIP_SENDING || relay_tag == 0 || len < 4 || d[1] != relay_tag) {
+        return;
+    }
+    relay_win_seq = sys_get_le16(&d[2]);
+    relay_win_new = true;
     k_sem_give(&relay_sem);
 }
 
@@ -323,6 +334,7 @@ static int on_raw_hid_received(const zmk_event_t *eh) {
     case CLIP_HOST_END:
     case CLIP_HOST_SEND_ACK:
     case CLIP_HOST_SEND_NACK:
+    case CLIP_HOST_SEND_WINDOW:
         break;
     default:
         return ZMK_EV_EVENT_BUBBLE; /* not ours */
@@ -344,6 +356,9 @@ static int on_raw_hid_received(const zmk_event_t *eh) {
         break;
     case CLIP_HOST_SEND_NACK:
         on_send_reply(d, len, false);
+        break;
+    case CLIP_HOST_SEND_WINDOW:
+        on_send_window(d, len);
         break;
     }
     k_mutex_unlock(&clip_lock);
@@ -794,77 +809,191 @@ static void start_typing_locked(bool b64) {
 
 /* ---------- relay to the host's agent ---------- */
 
-static void relay_send(struct k_work *work) {
-    uint8_t msg[CLIP_MSG_SIZE];
-    bool delivered = false;
+/*
+ * Go-back-N: up to CONFIG_ZMK_CLIP_RELAY_WINDOW chunks go out past the last seq the host confirmed;
+ * the host's SEND_WINDOW carries the next seq it expects, after every window received in order, at
+ * the end, and as soon as it sees a gap (then the relay rewinds to that seq). Without an answer the
+ * relay resends from the last confirmed seq, and gives up after RELAY_MAX_TIMEOUTS waits in a row.
+ */
+#define RELAY_WINDOW CONFIG_ZMK_CLIP_RELAY_WINDOW
+#define RELAY_ACK_TIMEOUT_MS 1500
+#define RELAY_MAX_TIMEOUTS 3
 
+enum relay_event { RELAY_EV_NONE, RELAY_EV_WINDOW, RELAY_EV_REPLY, RELAY_EV_ABORT };
+enum relay_result { RELAY_DELIVERED, RELAY_REFUSED, RELAY_FAILED, RELAY_ABORTED };
+
+/* What the host sent since the last call, without waiting. clip_tx_q only. */
+static enum relay_event relay_poll(uint16_t *seq, bool *acked) {
+    if (atomic_get(&relay_abort)) {
+        return RELAY_EV_ABORT;
+    }
+
+    enum relay_event ev = RELAY_EV_NONE;
+    k_mutex_lock(&clip_lock, K_FOREVER);
+    if (relay_reply != 0) {
+        *acked = relay_reply > 0;
+        relay_reply = 0;
+        ev = RELAY_EV_REPLY;
+    } else if (relay_win_new) {
+        *seq = relay_win_seq;
+        relay_win_new = false;
+        ev = RELAY_EV_WINDOW;
+    }
+    k_mutex_unlock(&clip_lock);
+    return ev;
+}
+
+/* Like relay_poll, waiting up to timeout_ms; RELAY_EV_NONE on timeout. */
+static enum relay_event relay_wait(int64_t timeout_ms, uint16_t *seq, bool *acked) {
+    int64_t deadline = k_uptime_get() + timeout_ms;
+
+    for (;;) {
+        enum relay_event ev = relay_poll(seq, acked);
+        if (ev != RELAY_EV_NONE) {
+            return ev;
+        }
+        int64_t left = deadline - k_uptime_get();
+        if (left <= 0) {
+            return RELAY_EV_NONE;
+        }
+        /* A give consumed by an earlier poll may wake this early: the loop just polls again. */
+        k_sem_take(&relay_sem, K_MSEC(left));
+    }
+}
+
+static void relay_send_begin(uint8_t tag, uint32_t len) {
+    uint8_t msg[CLIP_MSG_SIZE] = {CLIP_KB_SEND_BEGIN, tag, data_kind};
+    sys_put_le32(len, &msg[3]);
+    msg[7] = name_len;
+    memcpy(&msg[8], name, name_len);
+    msg[31] = RELAY_WINDOW;
+    send_msg(msg);
+    k_sleep(CHUNK_DELAY);
+}
+
+static void relay_send_chunk(uint8_t tag, uint16_t seq, uint32_t len) {
+    uint8_t msg[CLIP_MSG_SIZE] = {CLIP_KB_SEND_CHUNK, tag};
+    uint32_t off = (uint32_t)seq * CLIP_CHUNK_DATA_MAX;
+    uint8_t n = MIN(len - off, CLIP_CHUNK_DATA_MAX);
+
+    sys_put_le16(seq, &msg[2]);
+    msg[4] = n;
+    memcpy(&msg[5], &buf[off], n);
+    send_msg(msg);
+    k_sleep(CHUNK_DELAY);
+}
+
+/* One transfer: BEGIN, the chunks, END and the host's answer. clip_tx_q only. */
+static enum relay_result relay_attempt(uint32_t len, uint32_t crc) {
+    uint8_t tag = new_tag();
+    uint16_t total = DIV_ROUND_UP(len, CLIP_CHUNK_DATA_MAX);
+    uint16_t acked = 0; /* the host has every chunk before this one */
+    uint16_t next = 0;  /* next chunk to send */
+    int timeouts = 0;
+    /* A host that keeps rewinding can't keep the relay going forever. */
+    uint32_t budget = 4 * (uint32_t)total + 4 * RELAY_WINDOW;
+    uint16_t seq = 0;
+    bool ok = false;
+
+    k_mutex_lock(&clip_lock, K_FOREVER);
+    relay_tag = tag;
+    relay_win_new = false;
+    relay_reply = 0;
+    k_mutex_unlock(&clip_lock);
+
+    relay_send_begin(tag, len);
+
+    while (acked < total) {
+        enum relay_event ev;
+
+        if (next < total && next < acked + RELAY_WINDOW) {
+            if (budget-- == 0) {
+                LOG_WRN("clip: relay makes no progress, giving up");
+                return RELAY_FAILED;
+            }
+            relay_send_chunk(tag, next++, len);
+            ev = relay_poll(&seq, &ok);
+        } else {
+            ev = relay_wait(RELAY_ACK_TIMEOUT_MS, &seq, &ok);
+            if (ev == RELAY_EV_NONE) {
+                if (++timeouts >= RELAY_MAX_TIMEOUTS) {
+                    LOG_WRN("clip: no window ack from the host's agent");
+                    return RELAY_FAILED;
+                }
+                if (acked == 0) {
+                    relay_send_begin(tag, len); /* the BEGIN itself may be what got lost */
+                }
+                next = acked;
+                continue;
+            }
+        }
+
+        switch (ev) {
+        case RELAY_EV_ABORT:
+            return RELAY_ABORTED;
+        case RELAY_EV_REPLY:
+            if (!ok) {
+                return RELAY_REFUSED; /* e.g. too big for the agent */
+            }
+            break;
+        case RELAY_EV_WINDOW:
+            /* The host's next expected seq never goes back: an older one is stale. The same one
+             * again, below what was sent, is a gap at that seq. */
+            if (seq <= total && (seq > acked || (seq == acked && seq < next))) {
+                if (seq > acked) {
+                    timeouts = 0;
+                }
+                acked = seq;
+                next = seq;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+
+    uint8_t msg[CLIP_MSG_SIZE] = {CLIP_KB_SEND_END, tag};
+    sys_put_le32(crc, &msg[2]);
+    send_msg(msg);
+
+    int64_t deadline = k_uptime_get() + CONFIG_ZMK_CLIP_PULL_WINDOW_MS;
+    for (;;) {
+        int64_t left = deadline - k_uptime_get();
+        enum relay_event ev = left > 0 ? relay_wait(left, &seq, &ok) : RELAY_EV_NONE;
+        switch (ev) {
+        case RELAY_EV_WINDOW:
+            continue; /* a late window ack */
+        case RELAY_EV_ABORT:
+            return RELAY_ABORTED;
+        case RELAY_EV_REPLY:
+            return ok ? RELAY_DELIVERED : RELAY_REFUSED;
+        default:
+            LOG_WRN("clip: no answer from the host's agent");
+            return RELAY_FAILED;
+        }
+    }
+}
+
+static void relay_send(struct k_work *work) {
     /* Only &clip_clear/sleep (which wait for SENDING to end) change the buffer meanwhile. */
     uint32_t len = data_len;
     uint32_t crc = crc32_ieee(buf, len);
 
-    for (int attempt = 0; attempt < 2 && !delivered; attempt++) {
-        k_timeout_t delay = K_MSEC(CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS << attempt);
-        uint8_t tag = new_tag();
-
-        memset(msg, 0, sizeof(msg));
-        msg[0] = CLIP_KB_SEND_BEGIN;
-        msg[1] = tag;
-        msg[2] = data_kind;
-        sys_put_le32(len, &msg[3]);
-        msg[7] = name_len;
-        memcpy(&msg[8], name, name_len);
-        send_msg(msg);
-        k_sleep(delay);
-
-        uint16_t seq = 0;
-        for (uint32_t off = 0; off < len; off += CLIP_CHUNK_DATA_MAX, seq++) {
-            if (atomic_get(&relay_abort)) {
-                goto out;
-            }
-            uint8_t n = MIN(len - off, CLIP_CHUNK_DATA_MAX);
-            memset(msg, 0, sizeof(msg));
-            msg[0] = CLIP_KB_SEND_CHUNK;
-            msg[1] = tag;
-            sys_put_le16(seq, &msg[2]);
-            msg[4] = n;
-            memcpy(&msg[5], &buf[off], n);
-            send_msg(msg);
-            k_sleep(delay);
-        }
-
-        k_mutex_lock(&clip_lock, K_FOREVER);
-        relay_tag = tag;
-        relay_waiting = true;
-        relay_acked = false;
-        k_sem_reset(&relay_sem);
-        k_mutex_unlock(&clip_lock);
-
-        memset(msg, 0, sizeof(msg));
-        msg[0] = CLIP_KB_SEND_END;
-        msg[1] = tag;
-        sys_put_le32(crc, &msg[2]);
-        send_msg(msg);
-
-        if (k_sem_take(&relay_sem, PULL_WINDOW) != 0) {
-            LOG_WRN("clip: no answer from the host's agent");
-            break;
-        }
-        if (atomic_get(&relay_abort)) {
-            goto out;
-        }
-        delivered = relay_acked;
-        if (!delivered) {
-            LOG_WRN("clip: host's agent refused the relay (attempt %d)", attempt + 1);
-        }
+    enum relay_result res = relay_attempt(len, crc);
+    if (res == RELAY_REFUSED) {
+        /* Data that arrived broken (CRC) gets one more full transfer. */
+        LOG_WRN("clip: host's agent refused the relay, trying once more");
+        res = relay_attempt(len, crc);
     }
 
-out:
     k_mutex_lock(&clip_lock, K_FOREVER);
-    relay_waiting = false;
+    relay_tag = 0;
     state = CLIP_IDLE;
-    if (delivered) {
+    if (res == RELAY_DELIVERED) {
         wipe_locked();
         LOG_INF("clip: relay delivered, buffer wiped");
+    } else if (res == RELAY_REFUSED) {
+        LOG_WRN("clip: host's agent refused the relay");
     }
     k_mutex_unlock(&clip_lock);
 }
@@ -879,11 +1008,7 @@ static bool stop_running_locked(void) {
     }
     if (state == CLIP_SENDING) {
         atomic_set(&relay_abort, 1);
-        if (relay_waiting) {
-            relay_waiting = false;
-            relay_acked = false;
-            k_sem_give(&relay_sem);
-        }
+        k_sem_give(&relay_sem); /* wakes a relay waiting for the host */
         return true;
     }
     return false;

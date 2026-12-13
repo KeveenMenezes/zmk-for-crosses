@@ -49,6 +49,7 @@ HOST_CHUNK = 0xD2
 HOST_END = 0xD3
 HOST_SEND_ACK = 0xD4
 HOST_SEND_NACK = 0xD5
+HOST_SEND_WINDOW = 0xD6
 
 KIND_TEXT = 0
 KIND_FILE = 1
@@ -251,6 +252,15 @@ def handle_pull(dev, msg, delay_s):
 
 
 class Relay:
+    """A &clip_send transfer being received.
+
+    Go-back-N: the keyboard sends up to `window` chunks (SEND_BEGIN [31]) past the last seq we
+    confirmed and waits for SEND_WINDOW with the next seq we expect. We send it after every `window`
+    chunks in order and at the end; on a gap, once, right away (the keyboard rewinds to that seq);
+    and when the keyboard goes back to a seq we already have (it missed our ack). Out-of-order chunks
+    are dropped.
+    """
+
     def __init__(self, msg, chunk_max):
         self.chunk_max = chunk_max
         self.tag = msg[1]
@@ -258,20 +268,47 @@ class Relay:
         self.total = struct.unpack_from("<I", msg, 3)[0]
         nl = min(msg[7], NAME_MAX)
         self.name = bytes(msg[8 : 8 + nl]).decode("utf-8", "replace")
+        self.window = msg[31]  # 0: a keyboard without flow control; no acks
+        self.chunks = -(-self.total // chunk_max)
         self.data = bytearray()
-        self.seq = 0
+        self.expected = 0  # next seq we need
+        self.last_ack = 0  # seq in our last SEND_WINDOW
+        self.last_seq = -1  # seq of the last chunk seen
+        self.gap_acked = False  # already asked for `expected` in this run of the keyboard
         self.ok = self.total <= LIMIT
         self.last = time.monotonic()
 
-    def chunk(self, msg):
+    def ack(self, dev):
+        if self.window:
+            dev.write(bytes([HOST_SEND_WINDOW, self.tag]) + u16(self.expected))
+            self.last_ack = self.expected
+
+    def chunk(self, dev, msg):
         seq = struct.unpack_from("<H", msg, 2)[0]
         n = msg[4]
         self.last = time.monotonic()
-        if not self.ok or seq != self.seq or n == 0 or n > self.chunk_max or len(self.data) + n > self.total:
-            self.ok = False
+        if not self.ok:
             return
-        self.data += msg[5 : 5 + n]
-        self.seq += 1
+        rewound = seq <= self.last_seq  # the keyboard started sending again from an earlier seq
+        self.last_seq = seq
+        if rewound:
+            self.gap_acked = False
+
+        if seq == self.expected:
+            if n == 0 or n > self.chunk_max or len(self.data) + n > self.total:
+                self.ok = False
+                return
+            self.data += msg[5 : 5 + n]
+            self.expected += 1
+            self.gap_acked = False
+            if self.expected - self.last_ack >= self.window or self.expected == self.chunks:
+                self.ack(dev)
+        elif seq > self.expected:
+            if not self.gap_acked:
+                self.gap_acked = True
+                self.ack(dev)
+        elif rewound:
+            self.ack(dev)
 
 
 def unique_path(name):
@@ -334,8 +371,10 @@ def run(dev, delay_s):
             log("relay: recebendo %d bytes%s" % (relay.total, " (%s)" % relay.name if relay.name else ""))
             if not relay.ok:
                 log("relay: acima do limite de %d bytes" % LIMIT)
+                dev.write(bytes([HOST_SEND_NACK, relay.tag, 2]))
+                relay = None
         elif cmd == KB_SEND_CHUNK and relay and msg[1] == relay.tag:
-            relay.chunk(msg)
+            relay.chunk(dev, msg)
         elif cmd == KB_SEND_END and relay and msg[1] == relay.tag:
             handle_send_end(dev, relay, msg)
             relay = None
