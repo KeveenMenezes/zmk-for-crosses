@@ -54,8 +54,8 @@ para gravar direto, por exemplo `CONFIG_ZMK_CLIP_B64_PREFIX="base64 -D > ~/Downl
 | | |
 |---|---|
 | Tamanho | 32 KB (`CONFIG_ZMK_CLIP_BUFFER_SIZE`). O agente recusa antes de enviar; o teclado recusa o que passar. |
-| Digitação por Bluetooth | ~100 caracteres/s com o padrão (2 relatórios por caractere, 5 ms cada); até ~200/s baixando `CONFIG_ZMK_CLIP_REPORT_DELAY_MS`, limitado pelo intervalo de conexão que o macOS escolhe. O teclado espera quando a fila de relatórios do ZMK enche, para não perder caractere. |
-| Tempo | base64 ocupa +33 %: 4 KB ≈ 5.500 caracteres ≈ 1 min; 32 KB ≈ 7 min. |
+| Digitação | 2 relatórios por caractere (apertar, soltar), 1 ms depois de cada um (`CONFIG_ZMK_CLIP_TYPE_DELAY_MS`). Por Bluetooth o ritmo é o da fila de relatórios do ZMK: o teclado espera enquanto ela tem 4 relatórios, para não perder caractere, e o teto vem do intervalo de conexão que o macOS escolhe (estimativa: 150–250 caracteres/s). Pela USB, ~250 caracteres/s. |
+| Tempo | base64 ocupa +33 %: 4 KB ≈ 5.500 caracteres ≈ 20–40 s; 32 KB ≈ 44.000 caracteres ≈ 3–5 min (eram ~7 min com os 5 ms por relatório da primeira versão). |
 | Relay (clip send) e pull | 27 bytes por relatório; poucos KB/s. 32 KB em ~10 s. |
 | Layout do destino | US ou US Internacional. Caps Lock ligado inverte as letras: desligue antes. |
 

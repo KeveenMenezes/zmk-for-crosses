@@ -33,9 +33,19 @@ config ZMK_CLIP_STALL_TIMEOUT_MS
       while a modifier is held on the keyboard. If no report goes out for this long, typing stops,
       the keys are released and the buffer is wiped.
 
-config ZMK_CLIP_REPORT_DELAY_MS
-    int "Delay between two HID reports while typing or sending"
-    default 5
+config ZMK_CLIP_TYPE_DELAY_MS
+    int "Delay after each keyboard report while typing"
+    default 1
+    range 0 100
+    help
+      Two reports per character (press, release). Over Bluetooth the pace is set by the ZMK report
+      queue (typing waits while it holds 4 reports); over USB each report already waits for the
+      previous one to go out (1 ms polling).
+
+config ZMK_CLIP_RELAY_CHUNK_DELAY_MS
+    int "Delay after each Raw HID report sent to the host (relay chunks, control messages)"
+    default 2
+    range 0 100
 
 config ZMK_CLIP_B64_PREFIX
     string "Command typed before the base64 payload"

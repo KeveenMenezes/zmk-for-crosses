@@ -48,7 +48,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 BUILD_ASSERT(CONFIG_RAW_HID_REPORT_SIZE >= CLIP_MSG_SIZE, "Raw HID reports must hold 32 bytes");
 
-#define REPORT_DELAY K_MSEC(CONFIG_ZMK_CLIP_REPORT_DELAY_MS)
+#define TYPE_DELAY K_MSEC(CONFIG_ZMK_CLIP_TYPE_DELAY_MS)
+#define CHUNK_DELAY K_MSEC(CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS)
 #define PULL_WINDOW K_MSEC(CONFIG_ZMK_CLIP_PULL_WINDOW_MS)
 
 enum clip_state {
@@ -119,7 +120,7 @@ static void ctrl_send(struct k_work *work) {
     uint8_t msg[CLIP_MSG_SIZE];
     while (k_msgq_get(&clip_ctrl_msgq, msg, K_NO_WAIT) == 0) {
         send_msg(msg);
-        k_sleep(REPORT_DELAY);
+        k_sleep(CHUNK_DELAY);
     }
 }
 
@@ -688,13 +689,13 @@ static void type_step(struct k_work *work) {
     }
 
     if (ble_backlog()) {
-        type_wait(REPORT_DELAY);
+        type_wait(K_MSEC(1));
         return;
     }
 
     if (ty.key_down) {
         release_down_key();
-        k_work_reschedule(&type_work, REPORT_DELAY);
+        k_work_reschedule(&type_work, TYPE_DELAY);
         return;
     }
 
@@ -731,7 +732,7 @@ static void type_step(struct k_work *work) {
     send_key_report();
     ty.down = k;
     ty.key_down = true;
-    k_work_reschedule(&type_work, REPORT_DELAY);
+    k_work_reschedule(&type_work, TYPE_DELAY);
 }
 
 /* Caller holds clip_lock, on the system work queue. Keeps the buffer. */
@@ -762,7 +763,7 @@ static void relay_send(struct k_work *work) {
     uint32_t crc = crc32_ieee(buf, len);
 
     for (int attempt = 0; attempt < 2 && !delivered; attempt++) {
-        k_timeout_t delay = K_MSEC(CONFIG_ZMK_CLIP_REPORT_DELAY_MS << attempt);
+        k_timeout_t delay = K_MSEC(CONFIG_ZMK_CLIP_RELAY_CHUNK_DELAY_MS << attempt);
         uint8_t tag = new_tag();
 
         memset(msg, 0, sizeof(msg));
