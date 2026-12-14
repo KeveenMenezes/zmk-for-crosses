@@ -201,15 +201,15 @@
         // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Home row esquerda, onde ficam I · E · A · U:
         // clique direito (anelar) · Scroll (segurar, médio) · clique (indicador) · clique do meio (indicador, para
         // dentro). Polegares com os modificadores puros, cada um onde já mora no Base: Ctrl (espaço), Shift
-        // (backspace), Alt (enter), Cmd; seguram na hora, para Cmd/Shift/Alt+clique e arrastar. Canto externo de baixo
-        // à esquerda (o &to NUM do Base): Snipe (segurar). Essas posições estão em excluded-positions; qualquer outra
-        // tecla desliga o layer e digita normal.
+        // (backspace), Alt (enter), Cmd; seguram na hora, para Cmd/Shift/Alt+clique e arrastar. Tecla do H (mínimo, na
+        // home row, ao lado do clique direito): Snipe (segurar). Essas posições estão em excluded-positions; qualquer
+        // outra tecla desliga o layer e digita normal.
         Mouse {
             display-name = "Mouse";
             bindings = <
 &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans     &trans  &mkp RCLK  &mo SCROLL  &mkp LCLK  &mkp MCLK  &trans  &trans  &trans  &trans  &trans  &trans
-&mo SNIPE  &trans  &trans     &trans      &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &mo SNIPE  &mkp RCLK  &mo SCROLL  &mkp LCLK  &mkp MCLK  &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &trans     &trans     &trans      &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans
                         &trans  &trans  &kp LEFT_CONTROL  &kp RIGHT_SHIFT  &kp LEFT_ALT  &kp LEFT_GUI
             >;
         };
@@ -245,7 +245,7 @@
             >;
         };
 
-        // Segurando &mo SNIPE (canto externo de baixo à esquerda no layer Mouse), o trackball fica lento e
+        // Segurando &mo SNIPE (tecla do H no layer Mouse), o trackball fica lento e
         // preciso (nó sniper do trackball_listener). Os cliques dos polegares continuam funcionando enquanto segura.
         Snipe {
             display-name = "Snipe";
