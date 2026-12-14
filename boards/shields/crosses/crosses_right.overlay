@@ -69,9 +69,11 @@
         evt-type = <INPUT_EV_REL>;
         x-input-code = <INPUT_REL_X>;
         y-input-code = <INPUT_REL_Y>;
-        // sensor em RUN enquanto o ZMK está ativo: sem o atraso do primeiro movimento depois de parar;
-        // volta ao downshift normal quando o ZMK fica ocioso ou dorme
-        force-awake;
+        // Sem force-awake: ao sair do ocioso o driver regrava o registrador PERFORMANCE e o sensor devolve
+        // um deslocamento falso (medido em 14/12: tecla na metade esquerda após 50 s parado → 6 leituras,
+        // soma 463, passo de 113, cursor pulou 381 px sem tocar na bola). E como movimento da bola conta
+        // como atividade no ZMK (activity.c), ruído forçado acordado mantinha o ZMK ativo e o cursor girando.
+        // O downshift do próprio sensor (RUN_DOWNSHIFT etc. no crosses_right.conf) volta a valer sempre.
     };
 };
 
