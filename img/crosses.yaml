@@ -175,9 +175,9 @@ layers:
   - Alt
   - Cmd
   Fluxo:
+  - lazydocker
+  - sidebar
   - PR atual
-  - yazi
-  - lazygit
   - aba ◀
   - aba ▶
   - split →
@@ -188,8 +188,8 @@ layers:
   - tela cheia
   - ⇄ último ws
   - captura
-  - sidebar
-  - sidebar pick
+  - yazi
+  - lazygit
   - pane ←
   - pane →
   - split ↓
@@ -214,8 +214,8 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
+  - sidebar pick
   - hub tarefas
-  - trocar aba
   - agente notif.
   Scroll:
   - {t: ▽, type: trans}
