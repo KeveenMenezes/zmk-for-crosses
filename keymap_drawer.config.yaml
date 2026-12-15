@@ -134,7 +134,7 @@ parse_config:
     "&hx LC(K)": "mapa teclado"
     "&key_repeat": "repetir"
     "&hx LC(E)": "yazi"
-    "&hx LC(A)": "trocar aba"
+    "&hx LC(D)": "lazydocker"
     "&hx B": "sidebar"
     "&hx P": "aba ◀"
     "&hx N": "aba ▶"
