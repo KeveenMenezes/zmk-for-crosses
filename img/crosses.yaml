@@ -175,7 +175,7 @@ layers:
   - Alt
   - Cmd
   Fluxo:
-  - lazydocker
+  - goto
   - sidebar
   - PR atual
   - aba ◀
@@ -200,7 +200,7 @@ layers:
   - aero resize
   - clipboard
   - mapa teclado
-  - goto
+  - lazydocker
   - gh dash
   - pane ↓
   - pane ↑
