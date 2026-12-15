@@ -215,9 +215,9 @@
         };
 
         // Segurar o polegar esquerdo externo. Esquerda = herdr (macro &hx = ctrl+b + tecla):
-        //   linha de cima: lazydocker · sidebar on/off · PR atual · aba ◀ · aba ▶ · split →
+        //   linha de cima: goto · sidebar on/off · PR atual · aba ◀ · aba ▶ · split →
         //   home row:      captura · yazi · lazygit · pane ← · pane → · split ↓
-        //   linha de baixo: mapa · goto · gh dash · pane ↓ · pane ↑ · shell flutuante
+        //   linha de baixo: mapa · lazydocker · gh dash · pane ↓ · pane ↑ · shell flutuante
         //   (abas ◀ ▶ em cima de pane ← →, panes ↓ ↑ embaixo: a forma das setas do NumSetas; coluna interna = criar
         //   espaço). Polegares direitos = sidebar picker · hub de tarefas · agente notificado.
         // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
@@ -226,9 +226,9 @@
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx LC(D)      &hx B        &hx LC(R)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx G          &hx B        &hx LC(R)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
 &hx LC(N)      &hx LC(E)    &hx LC(G)    &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
-&hx LC(K)      &hx G        &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
+&hx LC(K)      &hx LC(D)    &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
                                          &trans       &trans       &trans        &hx W            &hx LC(T)   &hx O
             >;
         };
