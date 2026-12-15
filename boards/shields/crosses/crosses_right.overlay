@@ -111,10 +111,10 @@
 //  - require-prior-idle-ms: não liga o Mouse se alguma tecla foi apertada nos últimos 400 ms
 //    (a bola tremendo enquanto você digita não vira clique)
 //  - excluded-positions: não desligam o layer a home row esquerda (13 H = Snipe, 14 I = clique dir., 15 E =
-//    Scroll, 16 A = clique, 17 U = clique do meio) e os modificadores dos polegares (38 Ctrl, 39 Shift, 40 Alt,
+//    Scroll, 16 A = clique, 17 U = clique do meio) e os modificadores dos polegares (36 Ctrl, 39 Shift, 40 Alt,
 //    41 Cmd); qualquer outra tecla desliga na hora. Sem o 13, segurar o Snipe desligaria o Mouse e os cliques
 //    cairiam no Base.
 &zip_temp_layer {
     require-prior-idle-ms = <400>;
-    excluded-positions = <13 14 15 16 17 38 39 40 41>;
+    excluded-positions = <13 14 15 16 17 36 39 40 41>;
 };

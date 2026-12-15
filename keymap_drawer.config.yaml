@@ -149,8 +149,8 @@ parse_config:
     "&hx MINUS": "split ↓"
     "&kp LC(A)": "herdr prefix"
     "&mt LS(LALT) LC(A)": {t: "herdr prefix", h: "⇧⌥"}
-    "&slmo FLUXO PONT": {t: "Pontuacao", h: "Fluxo"}
-    "&spc_ctrl LEFT_CONTROL SPACE": {t: "Space", h: "Ctrl"}
+    "&slkp LEFT_CONTROL PONT": {t: "Pontuacao", h: "Ctrl"}
+    "&spc_lt FLUXO SPACE": {t: "Space", h: "Fluxo"}
     "&lt_esc NUM ESCAPE": {t: "Esc", h: "NumSetas"}
     "&mt_ent LEFT_ALT ENTER": {t: "Enter", h: "Alt"}
     "&kp LC(LA(LG(N1)))": "code"

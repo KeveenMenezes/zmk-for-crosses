@@ -23,17 +23,18 @@
 
 / {
     behaviors {
-        // Espaço/Ctrl: igual ao &mt, mas só vira Ctrl depois de 150 ms sem digitar.
-        // Evita ctrl+letra em rolagens rápidas e preserva o <leader> (Espaço) do LazyVim.
-        // Fica só aqui: no Shift do Backspace isso transformaria um Shift rápido em Backspace.
-        spc_ctrl: spc_ctrl {
+        // Espaço/Fluxo: segurar liga o Fluxo, mas só depois de 150 ms sem digitar.
+        // Evita disparar atalhos do Fluxo em rolagens rápidas e preserva o <leader> (Espaço) do LazyVim.
+        // Fluxo mora no polegar mais forte porque se segura para várias teclas seguidas (panes, abas,
+        // workspaces); o Ctrl, quase sempre um acorde só e com as letras na mão direita, foi para o externo.
+        spc_lt: spc_lt {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
             tapping-term-ms = <200>;
             quick-tap-ms = <150>;
             require-prior-idle-ms = <150>;
-            bindings = <&kp>, <&kp>;
+            bindings = <&mo>, <&kp>;
         };
 
         // Esc e Enter dos polegares: com require-prior-idle-ms, durante a digitação viram toque no
@@ -115,14 +116,14 @@
             display-name = "Clip clear";
         };
 
-        // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Fluxo
-        slmo: slmo {
+        // Polegar esquerdo externo: toque = pontuação sticky (como antes), segurar = Ctrl
+        slkp: slkp {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
             tapping-term-ms = <200>;
             quick-tap-ms = <150>;
-            bindings = <&mo>, <&sl>;
+            bindings = <&kp>, <&sl>;
         };
     };
 
@@ -158,7 +159,7 @@
 &kp DELETE            &kp LC(A)            &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &key_repeat
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
 &to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &caps_word
-                                                        &slmo FLUXO PONT     &lt_esc NUM ESCAPE &spc_ctrl LEFT_CONTROL SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &sk LEFT_GUI
+                                                        &slkp LEFT_CONTROL PONT  &lt_esc NUM ESCAPE &spc_lt FLUXO SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &sk LEFT_GUI
             >;
         };
 
@@ -168,7 +169,7 @@
 &none             &kp LS(N3)           &kp LS(N6)            &kp LS(N4)          &kp SQT             &kp LS(N5)           &kp LS(GRAVE)     &kp LS(N2)             &kp LS(EQUAL)              &kp SLASH    &kp BACKSLASH  &kp KP_ENTER
 &kp LEFT_BRACKET  &kp MINUS            &kp LS(LEFT_BRACKET)  &kp LS(N9)          &kp LS(SQT)         &kp LS(COMMA)        &kp LS(N1)        &kp COMMA              &kp DOT                    &kp SEMICOLON  &kp EQUAL  &kp RIGHT_BRACKET
 &none             &kp LS(MINUS)        &kp LS(RIGHT_BRACKET) &kp LS(N0)          &kp GRAVE           &kp LS(DOT)          &kp LS(SLASH)     &kp LS(SEMICOLON)      &kp LS(BACKSLASH)          &kp LS(N8)  &kp LS(N7)  &none
-                                                        &none                &none               &kp LEFT_CONTROL      &kp BACKSPACE            &kp LEFT_ALT          &none
+                                                        &kp LEFT_CONTROL     &none               &none                 &kp BACKSPACE            &kp LEFT_ALT          &none
             >;
         };
 
@@ -200,7 +201,7 @@
 
         // Mouse: liga ao mexer no trackball (zip_temp_layer no overlay). Home row esquerda, onde ficam I · E · A · U:
         // clique direito (anelar) · Scroll (segurar, médio) · clique (indicador) · clique do meio (indicador, para
-        // dentro). Polegares com os modificadores puros, cada um onde já mora no Base: Ctrl (espaço), Shift
+        // dentro). Polegares com os modificadores puros, cada um onde já mora no Base: Ctrl (externo), Shift
         // (backspace), Alt (enter), Cmd; seguram na hora, para Cmd/Shift/Alt+clique e arrastar. Tecla do H (mínimo, na
         // home row, ao lado do clique direito): Snipe (segurar). Essas posições estão em excluded-positions; qualquer
         // outra tecla desliga o layer e digita normal.
@@ -210,11 +211,11 @@
 &trans     &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
 &trans     &mo SNIPE  &mkp RCLK  &mo SCROLL  &mkp LCLK  &mkp MCLK  &trans  &trans  &trans  &trans  &trans  &trans
 &trans     &trans     &trans     &trans      &trans     &trans     &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &trans  &kp LEFT_CONTROL  &kp RIGHT_SHIFT  &kp LEFT_ALT  &kp LEFT_GUI
+                        &kp LEFT_CONTROL  &trans  &trans  &kp RIGHT_SHIFT  &kp LEFT_ALT  &kp LEFT_GUI
             >;
         };
 
-        // Segurar o polegar esquerdo externo. Esquerda = herdr (macro &hx = ctrl+b + tecla):
+        // Segurar o Espaço (polegar esquerdo interno). Esquerda = herdr (macro &hx = ctrl+b + tecla):
         //   linha de cima: goto · sidebar on/off · PR atual · aba ◀ · aba ▶ · split →
         //   home row:      captura · yazi · lazygit · pane ← · pane → · split ↓
         //   linha de baixo: mapa · lazydocker · gh dash · pane ↓ · pane ↑ · shell flutuante
