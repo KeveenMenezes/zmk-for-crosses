@@ -37,14 +37,14 @@ layers:
   - B
   - V
   - CapsWord
-  - {t: Pontuacao, h: Fluxo}
+  - {t: Pontuacao, h: Ctrl}
   - {t: Esc, h: NumSetas}
-  - {t: Space, h: Ctrl}
+  - {t: Space, h: Fluxo}
   - {t: BSPC, h: Shift}
   - {t: Enter, h: Alt}
   - {t: Cmd, h: sticky}
   Pontuacao: ['', Sft+3, Sft+6, Sft+4, '''', Sft+5, Sft+`, Sft+2, Sft+=, /, \, KP ENTER, '[', '-', 'Sft+[', Sft+9, Sft+', 'Sft+,', Sft+1, ',', ., ;, '=', ']', '',
-    Sft+-, 'Sft+]', Sft+0, '`', Sft+., Sft+/, Sft+;, Sft+\, Sft+8, Sft+7, '', '', '', Ctrl, BSPC, Alt, '']
+    Sft+-, 'Sft+]', Sft+0, '`', Sft+., Sft+/, Sft+;, Sft+\, Sft+8, Sft+7, '', Ctrl, '', '', BSPC, Alt, '']
   NumSetas:
   - ''
   - ''
@@ -168,9 +168,9 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
   - Ctrl
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
   - Shift
   - Alt
   - Cmd
