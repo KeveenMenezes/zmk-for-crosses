@@ -42,7 +42,7 @@ layers:
   - {t: Space, h: Fluxo}
   - {t: BSPC, h: Shift}
   - {t: Enter, h: Alt}
-  - {t: Cmd, h: sticky}
+  - {t: Cmd, h: Herdr}
   Pontuacao: ['', Sft+3, Sft+6, Sft+4, '''', Sft+5, Sft+`, Sft+2, Sft+=, /, \, KP ENTER, '[', '-', 'Sft+[', Sft+9, Sft+', 'Sft+,', Sft+1, ',', ., ;, '=', ']', '',
     Sft+-, 'Sft+]', Sft+0, '`', Sft+., Sft+/, Sft+;, Sft+\, Sft+8, Sft+7, '', Ctrl, '', '', BSPC, Alt, '']
   NumSetas:
@@ -302,4 +302,47 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  Herdr:
+  - Gui+DEL
+  - {t: ▽, type: trans}
+  - Gui+Y
+  - abrir
+  - Gui+X
+  - {t: ▽, type: trans}
+  - Gui+F
+  - copiar
+  - Gui+L
+  - panes
+  - Gui+Q
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - Gui+H
+  - Gui+I
+  - Gui+E
+  - agentes
+  - Gui+U
+  - Gui+D
+  - sistema
+  - abas (⇧ tarefas)
+  - Gui+N
+  - Gui+R
+  - Gui+Tab
+  - {t: ▽, type: trans}
+  - Gui+Z
+  - {t: ▽, type: trans}
+  - Gui+J
+  - Gui+K
+  - {t: ▽, type: trans}
+  - workspaces
+  - git
+  - Gui+M
+  - Gui+B
+  - colar
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - Spotlight
+  - {t: ⌘BSPC, h: Shift}
+  - Gui+Enter
   - {t: ▽, type: trans}
