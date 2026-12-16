@@ -14,6 +14,7 @@
 #define FLUXO  5
 #define SCROLL 6
 #define SNIPE  7
+#define HERDR  8
 
 &mt {
     tapping-term-ms = <200>;
@@ -125,6 +126,18 @@
             quick-tap-ms = <150>;
             bindings = <&kp>, <&sl>;
         };
+
+        // Polegar direito externo: toque = ⌘ sticky (como antes), segurar = layer Herdr. Balanced: segurar o ⌘ e
+        // apertar uma letra já liga o layer; como o Herdr manda ⌘+tecla em tudo que não é grupo, um toque rápido
+        // lido como segurar continua sendo ⌘ (só as letras dos grupos mudam).
+        skmo: skmo {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            bindings = <&mo>, <&sk>;
+        };
     };
 
     macros {
@@ -159,7 +172,7 @@
 &kp DELETE            &kp LC(A)            &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &key_repeat
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
 &to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &caps_word
-                                                        &slkp LEFT_CONTROL PONT  &lt_esc NUM ESCAPE &spc_lt FLUXO SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &sk LEFT_GUI
+                                                        &slkp LEFT_CONTROL PONT  &lt_esc NUM ESCAPE &spc_lt FLUXO SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &skmo HERDR LEFT_GUI
             >;
         };
 
@@ -255,6 +268,21 @@
 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
                         &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        // Segurar o ⌘ (polegar direito externo). As letras dos grupos do menu do herdr mandam ctrl+alt+letra, que o
+        // herdr liga ao menu já aberto no grupo (= ctrl+a + letra, num acorde só); solta o ⌘ e aperta a ação.
+        //   W workspaces · T abas (+ Shift = tarefas, ctrl+a T) · P panes · A agentes · G git · O abrir · S sistema.
+        // Todas as outras teclas mandam ⌘+tecla, como o ⌘ segurado fazia; ⌘ com W/T/A/S/P/O/G: toque o ⌘ antes
+        // (sticky). Espaço = ⌘Espaço, Backspace = ⌘Backspace; Shift continua no polegar para ⌘⇧ e para o T.
+        Herdr {
+            display-name = "Herdr";
+            bindings = <
+&kp LG(DELETE)  &trans        &kp LG(Y)     &kp LC(LA(O))  &kp LG(X)     &trans         &kp LG(F)      &kp LG(C)      &kp LG(L)  &kp LC(LA(P))  &kp LG(Q)  &trans
+&trans          &kp LG(H)     &kp LG(I)     &kp LG(E)      &kp LC(LA(A)) &kp LG(U)      &kp LG(D)      &kp LC(LA(S))  &kp LC(LA(T))  &kp LG(N)  &kp LG(R)  &kp LG(TAB)
+&trans          &kp LG(Z)     &trans        &kp LG(J)      &kp LG(K)     &trans         &kp LC(LA(W))  &kp LC(LA(G))  &kp LG(M)  &kp LG(B)  &kp LG(V)  &trans
+                                            &trans         &trans        &kp LG(SPACE)  &mt RIGHT_SHIFT LG(BACKSPACE)  &kp LG(ENTER)  &trans
             >;
         };
     };

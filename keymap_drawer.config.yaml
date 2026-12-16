@@ -153,6 +153,15 @@ parse_config:
     "&spc_lt FLUXO SPACE": {t: "Space", h: "Fluxo"}
     "&lt_esc NUM ESCAPE": {t: "Esc", h: "NumSetas"}
     "&mt_ent LEFT_ALT ENTER": {t: "Enter", h: "Alt"}
+    "&skmo HERDR LEFT_GUI": {t: "Cmd", h: "Herdr"}
+    "&kp LC(LA(W))": "workspaces"
+    "&kp LC(LA(T))": "abas (⇧ tarefas)"
+    "&kp LC(LA(P))": "panes"
+    "&kp LC(LA(A))": "agentes"
+    "&kp LC(LA(G))": "git"
+    "&kp LC(LA(O))": "abrir"
+    "&kp LC(LA(S))": "sistema"
+    "&mt RIGHT_SHIFT LG(BACKSPACE)": {t: "⌘BSPC", h: "Shift"}
     "&kp LC(LA(LG(N1)))": "code"
     "&kp LC(LA(LG(N2)))": "infra"
     "&kp LC(LA(LG(N3)))": "term"
