@@ -138,6 +138,15 @@
             quick-tap-ms = <150>;
             bindings = <&mo>, <&sk>;
         };
+
+        // Layer Herdr, tecla do T: abas (ctrl+alt+shift+t); com Shift, tarefas (ctrl+alt+shift+x = ctrl+a T no herdr:
+        // o Shift já faz parte do acorde, então as tarefas precisam de outra letra escondida).
+        tabtsk: tabtsk {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LC(LA(LS(T)))>, <&kp LC(LA(LS(X)))>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
     };
 
     macros {
@@ -271,17 +280,18 @@
             >;
         };
 
-        // Segurar o ⌘ (polegar direito externo). As letras dos grupos do menu do herdr mandam ctrl+alt+letra, que o
-        // herdr liga ao menu já aberto no grupo (= ctrl+a + letra, num acorde só); solta o ⌘ e aperta a ação.
+        // Segurar o ⌘ (polegar direito externo). As letras dos grupos do menu do herdr mandam ctrl+alt+shift+letra
+        // (nenhum app usa; ctrl+alt sozinho qualquer app novo pode pegar), que o herdr liga ao menu já aberto no grupo
+        // (= ctrl+a + letra, num acorde só); solta o ⌘ e aperta a ação.
         //   W workspaces · T abas (+ Shift = tarefas, ctrl+a T) · P panes · A agentes · G git · O abrir · S sistema.
         // Todas as outras teclas mandam ⌘+tecla, como o ⌘ segurado fazia; ⌘ com W/T/A/S/P/O/G: toque o ⌘ antes
         // (sticky). Espaço = ⌘Espaço, Backspace = ⌘Backspace; Shift continua no polegar para ⌘⇧ e para o T.
         Herdr {
             display-name = "Herdr";
             bindings = <
-&kp LG(DELETE)  &trans        &kp LG(Y)     &kp LC(LA(O))  &kp LG(X)     &trans         &kp LG(F)      &kp LG(C)      &kp LG(L)  &kp LC(LA(P))  &kp LG(Q)  &trans
-&trans          &kp LG(H)     &kp LG(I)     &kp LG(E)      &kp LC(LA(A)) &kp LG(U)      &kp LG(D)      &kp LC(LA(S))  &kp LC(LA(T))  &kp LG(N)  &kp LG(R)  &kp LG(TAB)
-&trans          &kp LG(Z)     &trans        &kp LG(J)      &kp LG(K)     &trans         &kp LC(LA(W))  &kp LC(LA(G))  &kp LG(M)  &kp LG(B)  &kp LG(V)  &trans
+&kp LG(DELETE)  &trans        &kp LG(Y)     &kp LC(LA(LS(O)))  &kp LG(X)     &trans         &kp LG(F)      &kp LG(C)      &kp LG(L)  &kp LC(LA(LS(P)))  &kp LG(Q)  &trans
+&trans          &kp LG(H)     &kp LG(I)     &kp LG(E)      &kp LC(LA(LS(A))) &kp LG(U)      &kp LG(D)      &kp LC(LA(LS(S)))  &tabtsk  &kp LG(N)  &kp LG(R)  &kp LG(TAB)
+&trans          &kp LG(Z)     &trans        &kp LG(J)      &kp LG(K)     &trans         &kp LC(LA(LS(W)))  &kp LC(LA(LS(G)))  &kp LG(M)  &kp LG(B)  &kp LG(V)  &trans
                                             &trans         &trans        &kp LG(SPACE)  &mt RIGHT_SHIFT LG(BACKSPACE)  &kp LG(ENTER)  &trans
             >;
         };

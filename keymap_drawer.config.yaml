@@ -154,13 +154,13 @@ parse_config:
     "&lt_esc NUM ESCAPE": {t: "Esc", h: "NumSetas"}
     "&mt_ent LEFT_ALT ENTER": {t: "Enter", h: "Alt"}
     "&skmo HERDR LEFT_GUI": {t: "Cmd", h: "Herdr"}
-    "&kp LC(LA(W))": "workspaces"
-    "&kp LC(LA(T))": "abas (⇧ tarefas)"
-    "&kp LC(LA(P))": "panes"
-    "&kp LC(LA(A))": "agentes"
-    "&kp LC(LA(G))": "git"
-    "&kp LC(LA(O))": "abrir"
-    "&kp LC(LA(S))": "sistema"
+    "&kp LC(LA(LS(W)))": "workspaces"
+    "&tabtsk": "abas (⇧ tarefas)"
+    "&kp LC(LA(LS(P)))": "panes"
+    "&kp LC(LA(LS(A)))": "agentes"
+    "&kp LC(LA(LS(G)))": "git"
+    "&kp LC(LA(LS(O)))": "abrir"
+    "&kp LC(LA(LS(S)))": "sistema"
     "&mt RIGHT_SHIFT LG(BACKSPACE)": {t: "⌘BSPC", h: "Shift"}
     "&kp LC(LA(LG(N1)))": "code"
     "&kp LC(LA(LG(N2)))": "infra"
