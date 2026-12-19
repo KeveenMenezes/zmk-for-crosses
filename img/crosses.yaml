@@ -2,7 +2,7 @@ layout: {zmk_keyboard: crosses}
 layers:
   Base:
   - DEL
-  - herdr prefix
+  - ''
   - Y
   - O
   - X
@@ -12,7 +12,7 @@ layers:
   - L
   - P
   - Q
-  - repetir
+  - clipboard
   - Mission Control
   - H
   - I
@@ -36,7 +36,7 @@ layers:
   - M
   - B
   - V
-  - CapsWord
+  - CAPS
   - {t: Pontuacao, h: Ctrl}
   - {t: Esc, h: NumSetas}
   - {t: Space, h: Fluxo}
