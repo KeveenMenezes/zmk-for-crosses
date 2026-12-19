@@ -168,11 +168,11 @@
         compatible = "zmk,keymap";
 
         // Base: canto direito de cima = histórico do clipboard do Vorssaint (⌃⌥⌘V, também no Fluxo); embaixo dele
-        // Caps Lock normal. Tecla à esquerda do Y livre (&none) por enquanto; no layer Herdr ela é o hub de tarefas.
+        // Caps Lock normal. Tecla à esquerda do Y = mapa de teclas (⌃⌥K, Menubar.app); no layer Herdr, o hub de tarefas.
         Base {
             display-name = "Base";
             bindings = <
-&kp DELETE            &none                &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &kp LC(LA(LG(V)))
+&kp DELETE            &kp LC(LA(K))        &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &kp LC(LA(LG(V)))
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
 &to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &kp CAPS
                                                         &slkp LEFT_CONTROL PONT  &lt_esc NUM ESCAPE &spc_lt FLUXO SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &skmo HERDR LEFT_GUI
@@ -234,7 +234,7 @@
         // Segurar o Espaço (polegar esquerdo interno). Esquerda = herdr (macro &hx = ctrl+b + tecla):
         //   linha de cima: goto · sidebar on/off · PR atual · aba ◀ · aba ▶ · split →
         //   home row:      captura · yazi · lazygit · pane ← · pane → · split ↓
-        //   linha de baixo: mapa · lazydocker · gh dash · pane ↓ · pane ↑ · shell flutuante
+        //   linha de baixo: copy mode · lazydocker · gh dash · pane ↓ · pane ↑ · shell flutuante
         //   (abas ◀ ▶ em cima de pane ← →, panes ↓ ↑ embaixo: a forma das setas do NumSetas; coluna interna = criar
         //   espaço). Polegares direitos = sidebar picker · hub de tarefas · agente notificado.
         // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
@@ -245,7 +245,7 @@
             bindings = <
 &hx G          &hx B        &hx LC(R)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
 &hx LC(N)      &hx LC(E)    &hx LC(G)    &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(V)))
-&hx LC(K)      &hx LC(D)    &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
+&hx LBKT       &hx LC(D)    &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
                                          &trans       &trans       &trans        &hx W            &hx LC(T)   &hx O
             >;
         };
