@@ -305,7 +305,7 @@ layers:
   - {t: ▽, type: trans}
   Herdr:
   - Gui+DEL
-  - {t: ▽, type: trans}
+  - Meh+X
   - Gui+Y
   - abrir
   - Gui+X
@@ -324,7 +324,7 @@ layers:
   - Gui+U
   - Gui+D
   - sistema
-  - abas (⇧ tarefas)
+  - Meh+T
   - Gui+N
   - Gui+R
   - Gui+Tab
