@@ -167,12 +167,14 @@
     keymap {
         compatible = "zmk,keymap";
 
+        // Base: canto direito de cima = histórico do clipboard do Vorssaint (⌃⌥⌘V, também no Fluxo); embaixo dele
+        // Caps Lock normal. Tecla à esquerda do Y livre (&none) por enquanto; no layer Herdr ela é o hub de tarefas.
         Base {
             display-name = "Base";
             bindings = <
-&kp DELETE            &kp LC(A)            &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &key_repeat
+&kp DELETE            &none                &kp Y                 &kp O               &kp X               &kp LG(C)            &kp F             &kp C                  &kp L                      &kp P    &kp Q  &kp LC(LA(LG(V)))
 &kp LC(UP)            &kp H                &kp I                 &kp E               &kp A               &kp U                &kp D             &kp S                  &kp T                      &kp N    &kp R  &kp TAB
-&to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &caps_word
+&to NUM               &kp Z                &sl FUNC              &kp J               &kp K               &kp LG(V)            &kp W             &kp G                  &kp M                      &kp B    &kp V  &kp CAPS
                                                         &slkp LEFT_CONTROL PONT  &lt_esc NUM ESCAPE &spc_lt FLUXO SPACE  &mt RIGHT_SHIFT BACKSPACE  &mt_ent LEFT_ALT ENTER  &skmo HERDR LEFT_GUI
             >;
         };
