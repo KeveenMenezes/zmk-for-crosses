@@ -2,7 +2,7 @@ layout: {zmk_keyboard: crosses}
 layers:
   Base:
   - DEL
-  - ''
+  - Ctl+Alt+K
   - Y
   - O
   - X
@@ -199,7 +199,7 @@ layers:
   - work
   - aero resize
   - clipboard
-  - mapa teclado
+  - '&hx LBKT'
   - lazydocker
   - gh dash
   - pane ↓
