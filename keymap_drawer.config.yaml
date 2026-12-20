@@ -168,7 +168,7 @@ parse_config:
     "&mt RIGHT_SHIFT LG(BACKSPACE)": {t: "⌘BSPC", h: "Shift"}
     "&kp LC(LA(LG(N1)))": "code"
     "&kp LC(LA(LG(N2)))": "infra"
-    "&kp LC(LA(LG(N3)))": "term"
+    "&kp LC(LA(LG(N3)))": "rider"
     "&kp LC(LA(LG(N4)))": "personal"
     "&kp LC(LA(LG(N5)))": "client"
     "&kp LC(LA(LG(N6)))": "work"
