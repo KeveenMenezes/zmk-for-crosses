@@ -181,7 +181,7 @@ parse_config:
     "&kp LC(LA(LG(M)))": "aero move"
     "&kp LC(LA(LG(LS(I))))": "infra w·p"
     "&kp LC(LA(LG(F)))": "tela cheia"
-    "&kp LC(LA(LG(B)))": "⇄ último ws"
+    "&kp LC(LA(LG(O)))": "Rider ↗"
     "&kp LC(LA(LG(T)))": "float/tile"
     "&kp LC(LA(LG(V)))": "clipboard"
     "&kp LC(LA(LG(E)))": "equalizar"

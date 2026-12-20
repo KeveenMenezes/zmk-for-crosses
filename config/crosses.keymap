@@ -239,11 +239,12 @@
         //   espaço). Polegares direitos = sidebar picker · hub de tarefas · agente notificado.
         // Direita = AeroSpace via ctrl+alt+⌘ (alt+N fica para o herdr), workspaces na posição dos números do
         // NumSetas (Fluxo + 5 = workspace 5); 4/5/6 são perfis do Chrome (personal · client · work). Coluna de fora:
-        // tela cheia · último workspace · resize · equalizar janelas (balance-sizes); infra · flutuar/ladrilhar.
+        // tela cheia · Rider (abre no Rider o que o pane focado do herdr tem: nvim → arquivo:linha, senão a .sln; o
+        // rider-bridge here do dotfiles) · resize · equalizar janelas (balance-sizes); infra · flutuar/ladrilhar.
         Fluxo {
             display-name = "Fluxo";
             bindings = <
-&hx G          &hx B        &hx LC(R)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(B)))
+&hx G          &hx B        &hx LC(R)    &hx P        &hx N        &hx V         &kp LC(LA(LG(S)))        &kp LC(LA(LG(N7)))  &kp LC(LA(LG(N8)))  &kp LC(LA(LG(N9)))  &kp LC(LA(LG(F)))      &kp LC(LA(LG(O)))
 &hx LC(N)      &hx LC(E)    &hx LC(G)    &hx H        &hx L        &hx MINUS     &kp LC(LA(LG(W)))        &kp LC(LA(LG(N4)))  &kp LC(LA(LG(N5)))  &kp LC(LA(LG(N6)))  &kp LC(LA(LG(R)))      &kp LC(LA(LG(E)))
 &hx LBKT       &hx LC(D)    &hx LC(P)    &hx J        &hx K        &hx F         &kp LC(LA(LG(M)))        &kp LC(LA(LG(N1)))  &kp LC(LA(LG(N2)))  &kp LC(LA(LG(N3)))  &kp LC(LA(LG(LS(I))))  &kp LC(LA(LG(T)))
                                          &trans       &trans       &trans        &hx W            &hx LC(T)   &hx O
