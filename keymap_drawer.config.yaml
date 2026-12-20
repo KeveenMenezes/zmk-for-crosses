@@ -131,7 +131,8 @@ parse_config:
   raw_binding_map:
     "&hx LC(T)": "hub tarefas"
     "&hx LC(N)": "captura"
-    "&hx LC(K)": "mapa teclado"
+    "&hx LBKT": "copy mode"
+    "&kp LC(LA(K))": "mapa teclas"
     "&key_repeat": "repetir"
     "&hx LC(E)": "yazi"
     "&hx LC(D)": "lazydocker"
@@ -180,6 +181,7 @@ parse_config:
     "&kp LC(LA(LG(B)))": "⇄ último ws"
     "&kp LC(LA(LG(T)))": "float/tile"
     "&kp LC(LA(LG(V)))": "clipboard"
+    "&kp LC(LA(LG(E)))": "equalizar"
     "&kp LA(LEFT)": "palavra ◀"
     "&kp LA(RIGHT)": "palavra ▶"
     "&acc SQT A": "á"
