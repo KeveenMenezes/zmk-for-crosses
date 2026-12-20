@@ -134,7 +134,7 @@ path.combo {
 <g transform="translate(84, 28)" class="key keypos-1">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
-<tspan x="0" dy="-0.6em">Ctl+Alt</tspan><tspan x="0" dy="1.2em">+K</tspan>
+<tspan x="0" dy="-0.6em">mapa</tspan><tspan x="0" dy="1.2em">teclas</tspan>
 </text>
 </g>
 <g transform="translate(140, 28)" class="key keypos-2">
@@ -1170,12 +1170,12 @@ path.combo {
 </g>
 <g transform="translate(700, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap"><tspan style="font-size: 78%">clipboard</tspan></text>
+<text x="0" y="0" class="key tap"><tspan style="font-size: 78%">equalizar</tspan></text>
 </g>
 <g transform="translate(28, 140)" class="key keypos-24">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
-<tspan x="0" dy="-0.6em">&amp;hx</tspan><tspan x="0" dy="1.2em">LBKT</tspan>
+<tspan x="0" dy="-0.6em">copy</tspan><tspan x="0" dy="1.2em">mode</tspan>
 </text>
 </g>
 <g transform="translate(84, 140)" class="key keypos-25">
