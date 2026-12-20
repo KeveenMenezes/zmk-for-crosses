@@ -156,6 +156,9 @@ parse_config:
     "&mt_ent LEFT_ALT ENTER": {t: "Enter", h: "Alt"}
     "&skmo HERDR LEFT_GUI": {t: "Cmd", h: "Herdr"}
     "&kp LC(LA(LS(W)))": "workspaces"
+    "&kp LC(LA(LS(T)))": "abas"
+    "&kp LC(LA(LS(E)))": "tarefas"
+    "&kp LC(LA(LS(X)))": "tarefas"
     "&tabtsk": "abas (⇧ tarefas)"
     "&kp LC(LA(LS(P)))": "panes"
     "&kp LC(LA(LS(A)))": "agentes"
