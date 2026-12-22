@@ -135,7 +135,7 @@ parse_config:
     "&kp LC(LA(K))": "mapa teclas"
     "&key_repeat": "repetir"
     "&hx LC(E)": "yazi"
-    "&hx LC(D)": "lazydocker"
+    "&m_hints": "hints claude"
     "&hx B": "sidebar"
     "&hx P": "aba ◀"
     "&hx N": "aba ▶"
