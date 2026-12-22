@@ -200,7 +200,7 @@ layers:
   - aero resize
   - equalizar
   - copy mode
-  - lazydocker
+  - hints claude
   - gh dash
   - pane ↓
   - pane ↑
